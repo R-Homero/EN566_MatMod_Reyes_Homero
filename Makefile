@@ -6,7 +6,7 @@
 #.------------------------------------ 
 #? Flags
 FXN = "sin"
-TXT = "filename.txt"
+TXT = "data_file.txt"
 FDT = "file_out.txt"
 FMT = "pdf"
 #.------------------------------------ 
