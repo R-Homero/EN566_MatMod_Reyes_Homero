@@ -19,7 +19,6 @@ else:
 	exit()
 
 #? Is the function argument a list?
-# if not args_selected.function:
 if args_selected.function:
 	if ',' in args_selected.function:
 		functions 			= args_selected.function.split(',')
