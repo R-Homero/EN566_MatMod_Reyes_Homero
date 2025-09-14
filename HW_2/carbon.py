@@ -24,7 +24,7 @@ C_atom_mass 	= 12.01 	#. g/mol
 N_0_particles 	= (initial_mass * 1e3 * N_A) / C_atom_mass
 markers = ['^','s','D','p']
 for indx,step in enumerate(timesteps_selected):
-	t_points 		= np.arange(0,total_time,1/step)
+	t_points 		= np.arange(0,total_time+step,step)
 	#? Analytical solution
 	N_t_analytical = N_0_particles * np.exp(-0.693*t_points/half_life)
 	#? Euler method 
@@ -39,7 +39,7 @@ for indx,step in enumerate(timesteps_selected):
 	plt.plot(t_points,N_decay,label=step)
 	plt.plot(t_points,N_t_analytical,linestyle='dotted',color='k')
 plt.xscale('log')
-plt.yscale('log')
+# plt.yscale('log')
 plt.legend(title='Step (years)')
 plt.xlabel('Time [years]',fontsize=15)
 plt.ylabel('Decay [# of particles]',fontsize=15)
