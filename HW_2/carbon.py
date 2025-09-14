@@ -5,7 +5,7 @@ import argparse
 import sys
 
 argument_parser = argparse.ArgumentParser(description='Read arguments to plot half-life equation')
-argument_parser.add_argument('--plot', type=str, action='store',default=100)
+argument_parser.add_argument('--plot', type=str, action='store',default='100')
 args_selected 	= argument_parser.parse_args()
 
 #? Check if the timestep is list or not
@@ -37,4 +37,7 @@ for indx,step in enumerate(timesteps_selected):
 	plt.plot(t_points,N_decay,label=step,marker=markers[indx])
 	plt.yscale('log')
 plt.legend(title='Step (years)')
+plt.xlabel('Time [years]',fontsize=15)
+plt.ylabel('Decay [# of particles]',fontsize=15)
 plt.savefig('Carbon_decay.pdf')
+plt.close()
