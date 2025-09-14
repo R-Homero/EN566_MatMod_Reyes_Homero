@@ -39,5 +39,6 @@ for indx,step in enumerate(timesteps_selected):
 plt.legend(title='Step (years)')
 plt.xlabel('Time [years]',fontsize=15)
 plt.ylabel('Decay [# of particles]',fontsize=15)
-plt.savefig('Carbon_decay.pdf')
+plt.tight_layout()
+plt.savefig('Carbon_decay.png')
 plt.close()
