@@ -20,10 +20,11 @@ total_time 		= 20000 	#. years
 half_life 		= 5700 		#. years
 initial_mass 	= 10e-12 	#. kg
 N_A 			= 6.022e23 	#. Avogadro's number
-C_atom_mass 	= 12.01 				#. g/mol
+C_atom_mass 	= 12.01 	#. g/mol
 N_0_particles 	= (initial_mass * 1e3 * N_A) / C_atom_mass
-
-for step in timesteps_selected:
+#? Euler method 
+markers = ['^','s','D','p']
+for indx,step in enumerate(timesteps_selected):
 	t_points 		= np.arange(0,total_time,1/step)
 	N_decay = []
 	for t_i in t_points:
@@ -33,6 +34,7 @@ for step in timesteps_selected:
 		N_decay.append(N_t_plus_dt)
 		N_t = N_t_plus_dt
 
-	plt.plot(t_points,N_decay)
+	plt.plot(t_points,N_decay,label=step,marker=markers[indx])
 	plt.yscale('log')
-plt.show()
+plt.legend(title='Step (years)')
+plt.savefig('Carbon_decay.pdf')
