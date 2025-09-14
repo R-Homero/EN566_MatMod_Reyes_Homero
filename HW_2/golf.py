@@ -28,3 +28,38 @@ cases 			= ['ideal', 'smooth drag', 'dimple drag', 'dimple drag and spin']
 C_coefficient 	= {'ideal':0, 'smooth drag':0.5, 'dimple drag':{'14':0.5, '14.1':7}}
 
 time = np.arange(0,total_time+dt,dt)
+for angle_i in angles:
+	x_traj, y_traj, v_x_traj, v_y_traj = [], [], [], []
+	for t_i in time:
+		if t_i ==0:
+			x_t = 0
+			y_t = 0
+			v_x = v_initial * np.cos(angle_i)
+			v_y = v_initial * np.sin(angle_i)
+		#? Positions 
+		x_position_t_plus_dt = x_t + v_x*t_i
+		y_position_t_plus_dt = y_t + v_y*t_i
+		#? Velocities 
+		vx_t_plus_dt = v_x
+		vy_t_plus_dt = v_y - g*t_i
+		#? Store data
+		x_traj.append(x_position_t_plus_dt)
+		y_traj.append(y_position_t_plus_dt)
+		v_x_traj.append(vx_t_plus_dt)
+		v_y_traj.append(vy_t_plus_dt) 
+		#? Update values
+		x_t = x_position_t_plus_dt
+		y_t = y_position_t_plus_dt
+		v_x = vx_t_plus_dt
+		v_y = vy_t_plus_dt 
+		#? Calculate only until the ball hits the ground( y=0) 
+		if y_t <= 0:
+			break 
+	#? Plot
+	plt.plot(x_traj, y_traj, label=angle_i,linestyle='dotted')
+plt.xlabel('Distance [m]',fontsize=14)
+plt.ylabel('Height [m]',fontsize=14)
+plt.title('Trajectory of golf ball',fontsize=15)
+plt.legend(title='Angle [$\degree$]',frameon=True,edgecolor='black',loc=[1.05,0.5])
+plt.tight_layout()
+plt.savefig('Trajectory_golf.png')
