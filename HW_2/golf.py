@@ -15,7 +15,8 @@ elif ' ' in args_selected.plot:
 	angles 	= [int(a_i) for a_i in args_selected.plot.split(' ')]
 else:
 	angles 	= [int(args_selected.plot)]
-
+#? Convert angle(s) to radians because numpy uses radians
+angles_radians = [np.radians(a_i) for a_i in angles]
 #? Constants 
 g 			= 9.81 		#. m/s2
 mass 		= 46 		#. grams
@@ -28,14 +29,14 @@ cases 			= ['ideal', 'smooth drag', 'dimple drag', 'dimple drag and spin']
 C_coefficient 	= {'ideal':0, 'smooth drag':0.5, 'dimple drag':{'14':0.5, '14.1':7}}
 
 time = np.arange(0,total_time+dt,dt)
-for angle_i in angles:
+for indx,angle_i in enumerate(angles):
 	x_traj, y_traj, v_x_traj, v_y_traj = [], [], [], []
 	for t_i in time:
 		if t_i ==0:
 			x_t = 0
 			y_t = 0
-			v_x = v_initial * np.cos(angle_i)
-			v_y = v_initial * np.sin(angle_i)
+			v_x = v_initial * np.cos(angles_radians[indx])
+			v_y = v_initial * np.sin(angles_radians[indx])
 		#? Positions 
 		x_position_t_plus_dt = x_t + v_x*t_i
 		y_position_t_plus_dt = y_t + v_y*t_i
