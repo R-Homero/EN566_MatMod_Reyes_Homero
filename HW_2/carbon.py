@@ -22,10 +22,12 @@ initial_mass 	= 10e-12 	#. kg
 N_A 			= 6.022e23 	#. Avogadro's number
 C_atom_mass 	= 12.01 	#. g/mol
 N_0_particles 	= (initial_mass * 1e3 * N_A) / C_atom_mass
-#? Euler method 
 markers = ['^','s','D','p']
 for indx,step in enumerate(timesteps_selected):
 	t_points 		= np.arange(0,total_time,1/step)
+	#? Analytical solution
+	N_t_analytical = N_0_particles * np.exp(-0.693*t_points/half_life)
+	#? Euler method 
 	N_decay = []
 	for t_i in t_points:
 		if t_i == 0:
@@ -34,8 +36,10 @@ for indx,step in enumerate(timesteps_selected):
 		N_decay.append(N_t_plus_dt)
 		N_t = N_t_plus_dt
 
-	plt.plot(t_points,N_decay,label=step,marker=markers[indx])
-	plt.yscale('log')
+	plt.plot(t_points,N_decay,label=step)
+	plt.plot(t_points,N_t_analytical,linestyle='dotted',color='k')
+plt.xscale('log')
+plt.yscale('log')
 plt.legend(title='Step (years)')
 plt.xlabel('Time [years]',fontsize=15)
 plt.ylabel('Decay [# of particles]',fontsize=15)
