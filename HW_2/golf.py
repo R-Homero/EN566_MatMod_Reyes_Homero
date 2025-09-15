@@ -43,7 +43,7 @@ for indx,angle_i in enumerate(angles):
 			#? Positions 
 			x_position_t_plus_dt = x_t + v_x*t_i
 			y_position_t_plus_dt = y_t + v_y*t_i
-			#? Drag
+			# #? Drag
 			d_x = - ( (c_value * 0.5 * air_density * a_frontal) * v_magnitude * v_x * t_i) / mass
 			d_y = - ( (c_value * 0.5 * air_density * a_frontal) * v_magnitude * v_y * t_i) / mass
 			#? Velocities 
@@ -72,12 +72,15 @@ for indx,angle_i in enumerate(angles):
 		print('-'*20)
 		#? Plot
 		plt.plot(x_traj, y_traj, label=angle_i,linestyle='dotted',linewidth=3,marker='.',markersize=2)
-plt.xlabel('Distance [m]',fontsize=14)
-plt.ylabel('Height [m]',fontsize=14)
-plt.title('Trajectory of golf ball',fontsize=15)
-plt.xlim(0,500)
-plt.ylim(0,130)
-plt.legend(title='Angle [$\degree$]',frameon=True,edgecolor='black',loc=[1.05,0.85])
-plt.tick_params(axis='both', direction='inout', length=6,top=True, right=True)
-plt.tight_layout()
-plt.savefig('Trajectory_golf.png')
+	plt.xlabel('Distance [m]',fontsize=14)
+	plt.ylabel('Height [m]',fontsize=14)
+	plt.title('Trajectory of golf ball',fontsize=15)
+	plt.xlim(0,500)
+	plt.ylim(0,130)
+	plt.legend(title='Angle [$\degree$]',frameon=True,edgecolor='black',loc=[1.05,0.85])
+	plt.tick_params(axis='both', direction='inout', length=6,top=True, right=True)
+	plt.tight_layout()
+	plt.savefig(f'Trajectory_golf_{angle_i}.png')
+	plt.cla()
+	plt.clf()
+	plt.close()
