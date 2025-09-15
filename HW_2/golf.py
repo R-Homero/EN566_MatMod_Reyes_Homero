@@ -24,19 +24,20 @@ v_initial 	= 70 		#. m/s
 air_density = 1.29 		#. kg/m3
 a_frontal 	= 0.0014 	#. m2
 total_time 	= 200 		#. seconds
-dt 			= 1 		#. seconds
+dt 			= 1e-5 		#. seconds
 cases 			= ['ideal', 'smooth drag', 'dimple drag', 'dimple drag and spin']
 C_coefficient 	= {'ideal':0, 'smooth drag':0.5, 'dimple drag':{'14':0.5, '14.1':7}}
 
 time = np.arange(0,total_time+dt,dt)
 for indx,angle_i in enumerate(angles):
 	x_traj, y_traj, v_x_traj, v_y_traj = [], [], [], []
-	for t_i in time:
+	for indx_t,t_i in enumerate(time):
 		if t_i ==0:
 			x_t = 0
 			y_t = 0
 			v_x = v_initial * np.cos(angles_radians[indx])
 			v_y = v_initial * np.sin(angles_radians[indx])
+			v_magnitude = (v_x**2 + v_y**2)**0.5
 		#? Positions 
 		x_position_t_plus_dt = x_t + v_x*t_i
 		y_position_t_plus_dt = y_t + v_y*t_i
@@ -54,15 +55,23 @@ for indx,angle_i in enumerate(angles):
 		v_x = vx_t_plus_dt
 		v_y = vy_t_plus_dt 
 		#? Calculate only until the ball hits the ground( y=0) 
-		if y_t <= 0:
-			break 
+		v_magnitude = (v_x**2 + v_y**2)**0.5
+		if v_magnitude > v_initial:
+			break
+	print(f'Angle:          {angle_i} degrees')
+	print(f'H_max:          {max(y_traj):.2f} m')
+	print(f'Range:          {x_traj[-1]:.2f} m')
+	print(f'Time of flight: {time[indx_t]} s')
+	print(f'vx_0 = {v_x_traj[0]:.2f} m/s, vx_f = {v_x_traj[indx_t]:.2f} m/s')
+	print(f'vy_0 = {v_y_traj[0]:.2f} m/s, vy_f = {v_y_traj[indx_t]:.2f} m/s')
+	print('-'*20)
 	#? Plot
-	plt.plot(x_traj, y_traj, label=angle_i,linestyle='dotted')
+	plt.plot(x_traj, y_traj, label=angle_i,linestyle='dotted',linewidth=3,marker='.',markersize=2)
 plt.xlabel('Distance [m]',fontsize=14)
 plt.ylabel('Height [m]',fontsize=14)
 plt.title('Trajectory of golf ball',fontsize=15)
-plt.xlim(0,100)
-plt.ylim(0,100)
+plt.xlim(0,500)
+plt.ylim(0,130)
 plt.legend(title='Angle [$\degree$]',frameon=True,edgecolor='black',loc=[1.05,0.85])
 plt.tick_params(axis='both', direction='inout', length=6,top=True, right=True)
 plt.tight_layout()
