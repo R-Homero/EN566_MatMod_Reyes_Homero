@@ -41,6 +41,9 @@ for indx,angle_i in enumerate(angles):
 		#? Positions 
 		x_position_t_plus_dt = x_t + v_x*t_i
 		y_position_t_plus_dt = y_t + v_y*t_i
+		#? Drag
+		d_x = - ( (C_coefficient * 0.5 * air_density * a_frontal) * v_magnitude * v_x * t_i) / mass
+		d_y = - ( (C_coefficient * 0.5 * air_density * a_frontal) * v_magnitude * v_y * t_i) / mass
 		#? Velocities 
 		vx_t_plus_dt = v_x
 		vy_t_plus_dt = v_y - g*t_i
