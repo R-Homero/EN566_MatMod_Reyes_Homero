@@ -1,5 +1,4 @@
 import numpy 				as np
-import pandas 				as pd
 import matplotlib.pyplot 	as plt
 import argparse
 import sys
@@ -71,7 +70,7 @@ for indx,angle_i in enumerate(angles):
 		print(f'vy_0 = {v_y_traj[0]:.2f} m/s, vy_f = {v_y_traj[indx_t]:.2f} m/s')
 		print('-'*20)
 		#? Plot
-		plt.plot(x_traj, y_traj, label=angle_i,linestyle='dotted',linewidth=3,marker='.',markersize=2)
+		plt.plot(x_traj, y_traj, label=angle_i,linestyle='solid',linewidth=1.5)
 	plt.xlabel('Distance [m]',fontsize=14)
 	plt.ylabel('Height [m]',fontsize=14)
 	plt.title('Trajectory of golf ball',fontsize=15)
