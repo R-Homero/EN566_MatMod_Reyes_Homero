@@ -24,6 +24,8 @@ air_density = 1.29 		#. kg/m3
 a_frontal 	= 0.0014 	#. m2
 total_time 	= 200 		#. seconds
 dt 			= 1e-5 		#. seconds
+backspin 	= 0.25 		#. s^-1
+
 cases 			= ['ideal', 'smooth drag', 'dimple drag', 'dimple drag and spin']
 C_coefficient 	= {'ideal':0, 'smooth drag':0.5, 'dimple drag':{'v<=14':0.5, 'v>14':7}}
 colors 		= ['b','g','r','m']
