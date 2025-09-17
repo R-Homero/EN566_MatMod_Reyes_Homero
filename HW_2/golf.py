@@ -77,7 +77,7 @@ for indx,angle_i in enumerate(angles):
 			v_y = vy_t_plus_dt 
 			#? Calculate only until the ball hits the ground( y=0) 
 			v_magnitude = (v_x**2 + v_y**2)**0.5
-			if v_magnitude > v_initial:
+			if y_t <= 0:
 				break
 		print(f'H_max:          {max(y_traj):.2f} m')
 		print(f'Range:          {x_traj[-1]:.2f} m')
