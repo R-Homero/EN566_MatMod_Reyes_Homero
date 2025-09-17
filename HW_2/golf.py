@@ -33,7 +33,8 @@ colors 		= ['b','g','r','m']
 
 time = np.arange(0,total_time+dt,dt)
 for indx,angle_i in enumerate(angles):
-	print('='*35)
+	print('\n')
+	print('#'*35)
 	print(f'Angle: {angle_i} degrees\n')
 	max_heights = []
 	for indx_c,ci in enumerate(C_coefficient.keys()):
