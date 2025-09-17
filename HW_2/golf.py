@@ -27,8 +27,8 @@ dt 			= 1e-2 		#. seconds
 backspin 	= 0.25 		#. s^-1
 
 cases 			= ['ideal', 'smooth drag', 'dimple drag', 'dimple drag and spin']
-C_coefficient 	= {'ideal':0, 'smooth drag':0.5, 'dimple drag':{'v<=14':0.5, 'v>14':7}}
-C_coefficient['magnus'] = C_coefficient['dimple drag'] 
+C_coefficient 	= {'Ideal':0, 'Smooth drag':0.5, 'Dimple drag':{'v<=14':0.5, 'v>14':7}}
+C_coefficient['Magnus'] = C_coefficient['dimple drag'] 
 colors 		= ['b','g','r','m']
 
 time = np.arange(0,total_time+dt,dt)
