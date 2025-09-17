@@ -33,11 +33,13 @@ colors 		= ['b','g','r','m']
 
 time = np.arange(0,total_time+dt,dt)
 for indx,angle_i in enumerate(angles):
+	print('='*35)
 	print(f'Angle: {angle_i} degrees\n')
 	max_heights = []
 	for indx_c,ci in enumerate(C_coefficient.keys()):
 		x_traj, y_traj, v_x_traj, v_y_traj = [], [], [], []
 		c_value = C_coefficient[ci]
+		print('-'*25)
 		print(f'Type of trajectory: {ci} \n')
 		print(f'C:              {c_value}')
 		for indx_t,t_i in enumerate(time):
@@ -84,9 +86,6 @@ for indx,angle_i in enumerate(angles):
 		print(f'H_max:          {max(y_traj):.2f} m')
 		print(f'Range:          {x_traj[-1]:.2f} m')
 		print(f'Time of flight: {time[indx_t]} s')
-		print(f'vx_0 = {v_x_traj[0]:.2f} m/s, vx_f = {v_x_traj[indx_t]:.2f} m/s')
-		print(f'vy_0 = {v_y_traj[0]:.2f} m/s, vy_f = {v_y_traj[indx_t]:.2f} m/s')
-		print('-'*20)
 		#? Plot
 		plt.plot(x_traj, y_traj, label=ci,linestyle='solid',linewidth=1.5,color=colors[indx_c])
 	plt.xlabel('Distance [m]',fontsize=14)
