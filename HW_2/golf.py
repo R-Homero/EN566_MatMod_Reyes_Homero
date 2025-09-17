@@ -90,7 +90,7 @@ for indx,angle_i in enumerate(angles):
 		plt.plot(x_traj, y_traj, label=ci,linestyle='solid',linewidth=1.5,color=colors[indx_c])
 	plt.xlabel('Distance [m]',fontsize=14)
 	plt.ylabel('Height [m]',fontsize=14)
-	plt.title(f'Trajectory starting at $\\theta$={angle_i}$^\circ$',fontsize=15)
+	plt.title(f'Shooting angle $\\theta$={angle_i}$^\circ$',fontsize=15)
 	plt.xlim(0,500)
 	plt.ylim(0,max(max_heights)*1.1)
 	plt.legend(title='Trajectory',frameon=True,edgecolor='black',loc=[1.05,0.7])
