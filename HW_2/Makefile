@@ -4,7 +4,13 @@
 WIDTH = 100
 THETA = 45
 #.------------------------------------ 
-all: carbon
+all: carbon golf
+#.------------------------------------ 
+golf: golf.py
+	@echo "Golf ball trajectory"
+	@echo "Angle: $(THETA) degrees"
+	@echo "----------------------"
+	@python golf.py --plot $(THETA)
 #.------------------------------------ 
 carbon: Carbon_decay.pdf
 Carbon_decay.pdf: carbon.py
