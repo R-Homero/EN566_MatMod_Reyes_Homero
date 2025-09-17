@@ -28,6 +28,7 @@ backspin 	= 0.25 		#. s^-1
 
 cases 			= ['ideal', 'smooth drag', 'dimple drag', 'dimple drag and spin']
 C_coefficient 	= {'ideal':0, 'smooth drag':0.5, 'dimple drag':{'v<=14':0.5, 'v>14':7}}
+C_coefficient['magnus'] = C_coefficient['dimple drag'] 
 colors 		= ['b','g','r','m']
 
 time = np.arange(0,total_time+dt,dt)
@@ -49,17 +50,22 @@ for indx,angle_i in enumerate(angles):
 			x_position_t_plus_dt = x_t + v_x*dt
 			y_position_t_plus_dt = y_t + v_y*dt
 			#? Drag
-			if ci == 'dimple drag':
+			if ci == 'dimple drag' or ci == 'magnus':
 				if v_magnitude <= 14:
 					c_value = C_coefficient[ci]['v<=14']
 				else:
 					c_value = C_coefficient[ci]['v>14'] / v_magnitude
 			d_x = ( (c_value * 0.5 * air_density * a_frontal) * v_magnitude * dt) / mass
 			d_y = ( (c_value * 0.5 * air_density * a_frontal) * v_magnitude * dt) / mass
+			#? Magnus force
+			spin_x = backspin * v_y * dt
+			spin_y = backspin * v_x * dt
+			#? Magnus selector
+			m_selector = 1 if ci == 'magnus' else 0 
 			# print(f'Drag components: d_x = {d_x}, d_y = {d_y}')
 			#? Velocities 
-			vx_t_plus_dt = v_x * (1 - d_x)
-			vy_t_plus_dt = v_y * (1 - d_y) - g*dt
+			vx_t_plus_dt = v_x * (1 - d_x) - spin_x*m_selector
+			vy_t_plus_dt = v_y * (1 - d_y) - g*dt + spin_y*m_selector
 			#? Store data
 			x_traj.append(x_position_t_plus_dt)
 			y_traj.append(y_position_t_plus_dt)
