@@ -34,6 +34,7 @@ colors 		= ['b','g','r','m']
 time = np.arange(0,total_time+dt,dt)
 for indx,angle_i in enumerate(angles):
 	print(f'Angle: {angle_i} degrees\n')
+	max_heights = []
 	for indx_c,ci in enumerate(C_coefficient.keys()):
 		x_traj, y_traj, v_x_traj, v_y_traj = [], [], [], []
 		c_value = C_coefficient[ci]
@@ -79,6 +80,7 @@ for indx,angle_i in enumerate(angles):
 			v_magnitude = (v_x**2 + v_y**2)**0.5
 			if y_t <= 0:
 				break
+		max_heights.append(max(y_traj))
 		print(f'H_max:          {max(y_traj):.2f} m')
 		print(f'Range:          {x_traj[-1]:.2f} m')
 		print(f'Time of flight: {time[indx_t]} s')
@@ -91,7 +93,7 @@ for indx,angle_i in enumerate(angles):
 	plt.ylabel('Height [m]',fontsize=14)
 	plt.title(f'Trajectory starting at $\\theta$={angle_i}$^\circ$',fontsize=15)
 	plt.xlim(0,500)
-	plt.ylim(0,150)
+	plt.ylim(0,max(max_heights)*1.1)
 	plt.legend(title='Trajectory',frameon=True,edgecolor='black',loc=[1.05,0.75])
 	plt.tick_params(axis='both', direction='inout', length=6,top=True, right=True)
 	plt.tight_layout()
