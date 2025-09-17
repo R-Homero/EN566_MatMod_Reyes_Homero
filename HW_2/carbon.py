@@ -39,8 +39,7 @@ for indx,step in enumerate(timesteps_selected):
 		N_t 	= N_t_plus_dt
 
 	plt.plot(t_points,N_decay,label=step)
-# plt.xscale('log')
-# plt.yscale('log')
+
 for t_half_i in range(1,4):
 	plt.axvline(t_half_i*half_life,color='r',linestyle='dashed',linewidth=1)
 	plt.text(t_half_i*half_life+100, N_0_particles, f'${t_half_i}$' +'$\mathrm{T}_{1/2}$', color='r', fontsize=12, ha='left', va='center')
