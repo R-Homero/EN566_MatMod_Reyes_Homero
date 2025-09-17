@@ -62,7 +62,6 @@ for indx,angle_i in enumerate(angles):
 			spin_y = backspin * v_x * dt
 			#? Magnus selector
 			m_selector = 1 if ci == 'magnus' else 0 
-			# print(f'Drag components: d_x = {d_x}, d_y = {d_y}')
 			#? Velocities 
 			vx_t_plus_dt = v_x * (1 - d_x) - spin_x*m_selector
 			vy_t_plus_dt = v_y * (1 - d_y) - g*dt + spin_y*m_selector
@@ -80,7 +79,6 @@ for indx,angle_i in enumerate(angles):
 			v_magnitude = (v_x**2 + v_y**2)**0.5
 			if v_magnitude > v_initial:
 				break
-		# print(f'Angle:          {angle_i} degrees')
 		print(f'H_max:          {max(y_traj):.2f} m')
 		print(f'Range:          {x_traj[-1]:.2f} m')
 		print(f'Time of flight: {time[indx_t]} s')
