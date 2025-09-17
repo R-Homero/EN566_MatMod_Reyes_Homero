@@ -23,7 +23,7 @@ v_initial 	= 70 		#. m/s
 air_density = 1.29 		#. kg/m3
 a_frontal 	= 0.0014 	#. m2
 total_time 	= 200 		#. seconds
-dt 			= 1e-5 		#. seconds
+dt 			= 1e-2 		#. seconds
 backspin 	= 0.25 		#. s^-1
 
 cases 			= ['ideal', 'smooth drag', 'dimple drag', 'dimple drag and spin']
@@ -93,7 +93,7 @@ for indx,angle_i in enumerate(angles):
 	plt.ylabel('Height [m]',fontsize=14)
 	plt.title(f'Trajectory starting at $\\theta$={angle_i}$^\circ$',fontsize=15)
 	plt.xlim(0,500)
-	plt.ylim(0,130)
+	plt.ylim(0,150)
 	plt.legend(title='Angle [$\degree$]',frameon=True,edgecolor='black',loc=[1.05,0.75])
 	plt.tick_params(axis='both', direction='inout', length=6,top=True, right=True)
 	plt.tight_layout()
