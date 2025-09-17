@@ -28,7 +28,7 @@ backspin 	= 0.25 		#. s^-1
 
 cases 			= ['ideal', 'smooth drag', 'dimple drag', 'dimple drag and spin']
 C_coefficient 	= {'Ideal':0, 'Smooth drag':0.5, 'Dimple drag':{'v<=14':0.5, 'v>14':7}}
-C_coefficient['Magnus'] = C_coefficient['dimple drag'] 
+C_coefficient['Magnus'] = C_coefficient['Dimple drag'] 
 colors 		= ['b','g','r','m']
 
 time = np.arange(0,total_time+dt,dt)
@@ -50,7 +50,7 @@ for indx,angle_i in enumerate(angles):
 			x_position_t_plus_dt = x_t + v_x*dt
 			y_position_t_plus_dt = y_t + v_y*dt
 			#? Drag
-			if ci == 'dimple drag' or ci == 'magnus':
+			if ci == 'Dimple drag' or ci == 'Magnus':
 				if v_magnitude <= 14:
 					c_value = C_coefficient[ci]['v<=14']
 				else:
@@ -61,7 +61,7 @@ for indx,angle_i in enumerate(angles):
 			spin_x = backspin * v_y * dt
 			spin_y = backspin * v_x * dt
 			#? Magnus selector
-			m_selector = 1 if ci == 'magnus' else 0 
+			m_selector = 1 if ci == 'Magnus' else 0 
 			#? Velocities 
 			vx_t_plus_dt = v_x * (1 - d_x) - spin_x*m_selector
 			vy_t_plus_dt = v_y * (1 - d_y) - g*dt + spin_y*m_selector
