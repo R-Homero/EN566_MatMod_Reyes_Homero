@@ -25,7 +25,7 @@ N_0_particles 	= (initial_mass * 1e3 * N_A) / C_atom_mass
 markers 		= ['^','s','D','p']
 #? Analytical solution
 a_points 		= np.linspace(0,total_time,total_time)
-N_t_analytical 	= N_0_particles * np.exp(-0.693*a_points/half_life)
+N_t_analytical 	= N_0_particles * np.exp(np.log(1/2)*a_points/half_life)
 plt.plot(a_points,N_t_analytical,linestyle='dotted',color='k',label='Analytical',linewidth=1.5)
 for indx,step in enumerate(timesteps_selected):
 	t_points 	= np.arange(0,total_time+step,step)
@@ -34,7 +34,7 @@ for indx,step in enumerate(timesteps_selected):
 	for t_i in t_points:
 		if t_i == 0:
 			N_t = N_0_particles
-		N_t_plus_dt = N_t - (0.693/half_life)*N_t*step
+		N_t_plus_dt = N_t + (np.log(1/2)/half_life)*N_t*step
 		N_decay.append(N_t_plus_dt)
 		N_t 	= N_t_plus_dt
 
