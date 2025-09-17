@@ -34,7 +34,7 @@ for indx,step in enumerate(timesteps_selected):
 	for t_i in t_points:
 		if t_i == 0:
 			N_t = N_0_particles
-		N_t_plus_dt = N_t - (0.693/half_life)*N_t*t_i
+		N_t_plus_dt = N_t - (0.693/half_life)*N_t*ste
 		N_decay.append(N_t_plus_dt)
 		N_t 	= N_t_plus_dt
 
