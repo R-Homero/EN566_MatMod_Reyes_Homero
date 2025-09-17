@@ -9,29 +9,29 @@ args_selected 	= argument_parser.parse_args()
 
 #? Read angle(s) 
 if ',' in args_selected.plot:
-	angles 	= [int(a_i) for a_i in args_selected.plot.split(',')]
+	angles 		= [int(a_i) for a_i in args_selected.plot.split(',')]
 elif ' ' in args_selected.plot:
-	angles 	= [int(a_i) for a_i in args_selected.plot.split(' ')]
+	angles 		= [int(a_i) for a_i in args_selected.plot.split(' ')]
 else:
-	angles 	= [int(args_selected.plot)]
+	angles 		= [int(args_selected.plot)]
 #? Convert angle(s) to radians because numpy uses radians
-angles_radians = [np.radians(a_i) for a_i in angles]
+angles_radians 	= [np.radians(a_i) for a_i in angles]
 #? Constants 
-g 			= 9.81 		#. m/s2
-mass 		= 46e-3 	#. kg
-v_initial 	= 70 		#. m/s
-air_density = 1.29 		#. kg/m3
-a_frontal 	= 0.0014 	#. m2
-total_time 	= 200 		#. seconds
-dt 			= 1e-2 		#. seconds
-backspin 	= 0.25 		#. s^-1
+g 				= 9.81 		#. m/s2
+mass 			= 46e-3 	#. kg
+v_initial 		= 70 		#. m/s
+air_density 	= 1.29 		#. kg/m3
+a_frontal 		= 0.0014 	#. m2
+total_time 		= 200 		#. seconds
+dt 				= 1e-2 		#. seconds
+backspin 		= 0.25 		#. s^-1
 
-cases 			= ['ideal', 'smooth drag', 'dimple drag', 'dimple drag and spin']
-C_coefficient 	= {'Ideal':0, 'Smooth drag':0.5, 'Dimple drag':{'v<=14':0.5, 'v>14':7}}
+cases 					= ['ideal', 'smooth drag', 'dimple drag', 'dimple drag and spin']
+C_coefficient 			= {'Ideal':0, 'Smooth drag':0.5, 'Dimple drag':{'v<=14':0.5, 'v>14':7}}
 C_coefficient['Magnus'] = C_coefficient['Dimple drag'] 
-colors 		= ['b','g','r','m']
+colors 					= ['b','g','r','m']
 
-time = np.arange(0,total_time+dt,dt)
+time 					= np.arange(0,total_time+dt,dt)
 for indx,angle_i in enumerate(angles):
 	print('\n')
 	print('#'*35)
@@ -59,11 +59,11 @@ for indx,angle_i in enumerate(angles):
 					c_value = C_coefficient[ci]['v<=14']
 				else:
 					c_value = C_coefficient[ci]['v>14'] / v_magnitude
-			d_x = ( (c_value * 0.5 * air_density * a_frontal) * v_magnitude * dt) / mass
-			d_y = ( (c_value * 0.5 * air_density * a_frontal) * v_magnitude * dt) / mass
+			d_x 	= ( (c_value * 0.5 * air_density * a_frontal) * v_magnitude * dt) / mass
+			d_y 	= ( (c_value * 0.5 * air_density * a_frontal) * v_magnitude * dt) / mass
 			#? Magnus force
-			spin_x = backspin * v_y * dt
-			spin_y = backspin * v_x * dt
+			spin_x 	= backspin * v_y * dt
+			spin_y 	= backspin * v_x * dt
 			#? Magnus selector
 			m_selector = 1 if ci == 'Magnus' else 0 
 			#? Velocities 
