@@ -18,20 +18,24 @@ else:
 angles_radians = [np.radians(a_i) for a_i in angles]
 #? Constants 
 g 			= 9.81 		#. m/s2
-mass 		= 46 		#. grams
+mass 		= 46e-3 	#. kg
 v_initial 	= 70 		#. m/s
 air_density = 1.29 		#. kg/m3
 a_frontal 	= 0.0014 	#. m2
 total_time 	= 200 		#. seconds
 dt 			= 1e-5 		#. seconds
 cases 			= ['ideal', 'smooth drag', 'dimple drag', 'dimple drag and spin']
-C_coefficient 	= {'ideal':0, 'smooth drag':0.5, 'dimple drag':{'14':0.5, '14.1':7}}
+C_coefficient 	= {'ideal':0, 'smooth drag':0.5, 'dimple drag':{'v<=14':0.5, 'v>14':7}}
+colors 		= ['b','g','r','m']
 
 time = np.arange(0,total_time+dt,dt)
 for indx,angle_i in enumerate(angles):
-	x_traj, y_traj, v_x_traj, v_y_traj = [], [], [], []
-	for ci in C_coefficient.keys():
+	print(f'Angle: {angle_i} degrees\n')
+	for indx_c,ci in enumerate(C_coefficient.keys()):
+		x_traj, y_traj, v_x_traj, v_y_traj = [], [], [], []
 		c_value = C_coefficient[ci]
+		print(f'Type of trajectory: {ci} \n')
+		print(f'C:              {c_value}')
 		for indx_t,t_i in enumerate(time):
 			if t_i ==0:
 				x_t = 0
@@ -40,14 +44,20 @@ for indx,angle_i in enumerate(angles):
 				v_y = v_initial * np.sin(angles_radians[indx])
 				v_magnitude = (v_x**2 + v_y**2)**0.5
 			#? Positions 
-			x_position_t_plus_dt = x_t + v_x*t_i
-			y_position_t_plus_dt = y_t + v_y*t_i
-			# #? Drag
-			d_x = - ( (c_value * 0.5 * air_density * a_frontal) * v_magnitude * v_x * t_i) / mass
-			d_y = - ( (c_value * 0.5 * air_density * a_frontal) * v_magnitude * v_y * t_i) / mass
+			x_position_t_plus_dt = x_t + v_x*dt
+			y_position_t_plus_dt = y_t + v_y*dt
+			#? Drag
+			if ci == 'dimple drag':
+				if v_magnitude <= 14:
+					c_value = C_coefficient[ci]['v<=14']
+				else:
+					c_value = C_coefficient[ci]['v>14'] / v_magnitude
+			d_x = ( (c_value * 0.5 * air_density * a_frontal) * v_magnitude * dt) / mass
+			d_y = ( (c_value * 0.5 * air_density * a_frontal) * v_magnitude * dt) / mass
+			# print(f'Drag components: d_x = {d_x}, d_y = {d_y}')
 			#? Velocities 
-			vx_t_plus_dt = v_x
-			vy_t_plus_dt = v_y - g*t_i
+			vx_t_plus_dt = v_x * (1 - d_x)
+			vy_t_plus_dt = v_y * (1 - d_y) - g*dt
 			#? Store data
 			x_traj.append(x_position_t_plus_dt)
 			y_traj.append(y_position_t_plus_dt)
@@ -62,7 +72,7 @@ for indx,angle_i in enumerate(angles):
 			v_magnitude = (v_x**2 + v_y**2)**0.5
 			if v_magnitude > v_initial:
 				break
-		print(f'Angle:          {angle_i} degrees')
+		# print(f'Angle:          {angle_i} degrees')
 		print(f'H_max:          {max(y_traj):.2f} m')
 		print(f'Range:          {x_traj[-1]:.2f} m')
 		print(f'Time of flight: {time[indx_t]} s')
@@ -70,16 +80,16 @@ for indx,angle_i in enumerate(angles):
 		print(f'vy_0 = {v_y_traj[0]:.2f} m/s, vy_f = {v_y_traj[indx_t]:.2f} m/s')
 		print('-'*20)
 		#? Plot
-		plt.plot(x_traj, y_traj, label=angle_i,linestyle='solid',linewidth=1.5)
+		plt.plot(x_traj, y_traj, label=ci,linestyle='solid',linewidth=1.5,color=colors[indx_c])
 	plt.xlabel('Distance [m]',fontsize=14)
 	plt.ylabel('Height [m]',fontsize=14)
-	plt.title('Trajectory of golf ball',fontsize=15)
+	plt.title(f'Trajectory starting at $\\theta$={angle_i}$^\circ$',fontsize=15)
 	plt.xlim(0,500)
 	plt.ylim(0,130)
-	plt.legend(title='Angle [$\degree$]',frameon=True,edgecolor='black',loc=[1.05,0.85])
+	plt.legend(title='Angle [$\degree$]',frameon=True,edgecolor='black',loc=[1.05,0.75])
 	plt.tick_params(axis='both', direction='inout', length=6,top=True, right=True)
 	plt.tight_layout()
-	plt.savefig(f'Trajectory_golf_{angle_i}.png')
+	plt.savefig(f'Trajectory_golf_{angle_i}.pdf')
 	plt.cla()
 	plt.clf()
 	plt.close()
