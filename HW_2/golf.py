@@ -92,7 +92,7 @@ for indx,angle_i in enumerate(angles):
 	plt.title(f'Trajectory starting at $\\theta$={angle_i}$^\circ$',fontsize=15)
 	plt.xlim(0,500)
 	plt.ylim(0,150)
-	plt.legend(title='Angle [$\degree$]',frameon=True,edgecolor='black',loc=[1.05,0.75])
+	plt.legend(title='Trajectory',frameon=True,edgecolor='black',loc=[1.05,0.75])
 	plt.tick_params(axis='both', direction='inout', length=6,top=True, right=True)
 	plt.tight_layout()
 	plt.savefig(f'Trajectory_golf_{angle_i}.pdf')
