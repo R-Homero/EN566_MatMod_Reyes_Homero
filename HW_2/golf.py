@@ -29,7 +29,6 @@ backspin 		= 0.25 		#. s^-1
 cases 					= ['ideal', 'smooth drag', 'dimple drag', 'dimple drag and spin']
 C_coefficient 			= {'Ideal':0, 'Smooth drag':0.5, 'Dimple drag':{'v<=14':0.5, 'v>14':7}}
 C_coefficient['Magnus'] = C_coefficient['Dimple drag'] 
-colors 					= ['b','g','r','m']
 
 time 					= np.arange(0,total_time+dt,dt)
 for indx,angle_i in enumerate(angles):
@@ -88,7 +87,7 @@ for indx,angle_i in enumerate(angles):
 		print(f'Range:          {x_traj[-1]:.2f} m')
 		print(f'Time of flight: {time[indx_t]} s')
 		#? Plot
-		plt.plot(x_traj, y_traj, label=ci,linestyle='solid',linewidth=1.5,color=colors[indx_c])
+		plt.plot(x_traj, y_traj, label=ci,linestyle='solid',linewidth=1.5)
 	plt.xlabel('Distance [m]',fontsize=14)
 	plt.ylabel('Height [m]',fontsize=14)
 	plt.title(f'Shooting angle $\\theta$={angle_i}$^\circ$',fontsize=15)
