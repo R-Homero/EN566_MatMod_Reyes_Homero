@@ -10,12 +10,7 @@ golf: golf.py
 	@echo "Golf ball trajectory"
 	@python golf.py --plot "$(THETA)"
 #.------------------------------------ 
-carbon: Carbon_decay.pdf
-	# @if [ $(WIDTH) -ne 100 ]; then\
-	# 	$(MAKE) clean-all; \
-	# 	$(MAKE) carbon;\
-    # fi
-Carbon_decay.pdf: carbon.py
+carbon: carbon.py
 	@echo "Radioactive decay of C-14"
 	@echo "Time-step(s): $(WIDTH) (years) \n"
 	@echo "----------------------"
