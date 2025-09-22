@@ -3,6 +3,9 @@ import matplotlib.pyplot 	as plt
 import argparse
 import sys
 
+def percentage_error(true_value, measured_value):
+	return ((measured_value-true_value) / true_value) * 100
+
 argument_parser 		= argparse.ArgumentParser(description='Read arguments to plot half-life equation')
 argument_parser.add_argument('--plot', type=str, action='store',default='100')
 args_selected 			= argument_parser.parse_args()
@@ -38,16 +41,24 @@ for indx,step in enumerate(timesteps_selected):
 	for t_i in t_points:
 		if t_i == 0:
 			N_t 		= N_0_particles
+			N_decay.append(N_t)
 		N_t_plus_dt 	= N_t + (np.log(1/2)/half_life)*N_t*step
 		N_decay.append(N_t_plus_dt)
 		N_t 			= N_t_plus_dt
 
-	plt.plot(t_points,N_decay,label=step)
+	plt.plot(t_points, N_decay[:-1], label=step)
+	decay_data[step] = N_decay
 
 #? Half-life lines for format plot 
-for t_half_i in range(1,4):
-	plt.axvline(t_half_i*half_life,color='r',linestyle='dashed',linewidth=1)
-	plt.text(t_half_i*half_life+100, N_0_particles, f'${t_half_i}$' +'$\mathrm{T}_{1/2}$', color='r', fontsize=12, ha='left', va='center')
+for key in decay_data.keys():
+	data_decay_step = decay_data[key]
+	print(f'Timestep: {key} years')
+	for t_half_i in range(1,4):
+		index_half_life 	= np.abs(np.array(t_points) - t_half_i*half_life).argmin()
+		print(f'% Difference at {t_half_i}*T_1/2: {percentage_error(data_decay_step[index_half_life], N_t_analytical[index_half_life]):.5f}%')
+		plt.axvline(t_half_i*half_life,color='r',linestyle='dashed',linewidth=1)
+		plt.text(t_half_i*half_life+100, N_0_particles, f'${t_half_i}$' +'$\mathrm{T}_{1/2}$', color='r', fontsize=12, ha='left', va='center')
+	print('-'*20)
 
 #? Format plot 
 plt.legend(title='Step (years)',frameon=True,edgecolor='black',loc=[1.05,0.7])
