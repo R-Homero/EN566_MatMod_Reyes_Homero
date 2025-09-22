@@ -49,6 +49,11 @@ for indx,angle_i in enumerate(angles):
 				v_x = v_initial * np.cos(angles_radians[indx])
 				v_y = v_initial * np.sin(angles_radians[indx])
 				v_magnitude = (v_x**2 + v_y**2)**0.5
+				#. Store initial values 
+				x_traj.append(x_t)
+				y_traj.append(y_t)
+				v_x_traj.append(v_x)
+				v_y_traj.append(v_y)
 			#? Positions 
 			x_position_t_plus_dt = x_t + v_x*dt
 			y_position_t_plus_dt = y_t + v_y*dt
