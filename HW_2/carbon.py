@@ -29,7 +29,8 @@ a_points 				= np.linspace(0,total_time,total_time)
 N_t_analytical 			= N_0_particles * np.exp(np.log(1/2)*a_points/half_life)
 plt.plot(a_points,N_t_analytical,linestyle='dotted',color='k',label='Analytical',linewidth=1.5)
 
-#? Euler method for parsed timestep(s) 
+#? Euler method for parsed timestep(s)
+decay_data = {} 
 for indx,step in enumerate(timesteps_selected):
 	t_points 			= np.arange(0,total_time+step,step)
 	#? Euler method 
