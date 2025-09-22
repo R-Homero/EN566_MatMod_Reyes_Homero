@@ -30,7 +30,7 @@ markers 				= ['^','s','D','p']
 #? Analytical solution
 a_points 				= np.linspace(0,total_time,total_time)
 N_t_analytical 			= N_0_particles * np.exp(np.log(1/2)*a_points/half_life)
-plt.plot(a_points,N_t_analytical,linestyle='dotted',color='k',label='Analytical',linewidth=1.5)
+plt.plot(a_points,N_t_analytical,linestyle='solid',color='k',label='Analytical',linewidth=1.5)
 
 #? Euler method for parsed timestep(s)
 decay_data = {} 
@@ -46,7 +46,8 @@ for indx,step in enumerate(timesteps_selected):
 		N_decay.append(N_t_plus_dt)
 		N_t 			= N_t_plus_dt
 
-	plt.plot(t_points, N_decay[:-1], label=step)
+	space = 50 if step < 100 else 10 if step < 500 else 1
+	plt.plot(t_points[::space], np.array(N_decay[:-1])[::space], marker=markers[indx], markersize=6, linestyle='dotted', markeredgecolor='black',label=step)
 	decay_data[step] = N_decay
 
 #? Half-life lines for format plot 
