@@ -51,8 +51,13 @@ for indx,step in enumerate(timesteps_selected):
 		N_t 			= N_t_plus_dt
 
 	space = 50 if step < 100 else 10 if step < 500 else 1
+	plt.figure(1)
 	plt.plot(t_points[::space], np.array(N_decay[:-1])[::space], marker=markers[indx], markersize=6, linestyle='dotted', markeredgecolor='black',label=step)
 	decay_data[step] = N_decay
+	plt.figure(2)
+	N_difference = -np.ediff1d(N_decay)
+	N_difference /= step
+	plt.plot(t_points[::space], N_difference[::space], marker=markers[indx], markersize=6, linestyle='dotted', markeredgecolor='black',label=step)
 
 #? Half-life lines for format plot 
 for key in decay_data.keys():
@@ -61,11 +66,13 @@ for key in decay_data.keys():
 	for t_half_i in range(1,4):
 		index_half_life 	= np.abs(np.array(t_points) - t_half_i*half_life).argmin()
 		print(f'% Difference at {t_half_i}*T_1/2: {percentage_error(data_decay_step[index_half_life], N_t_analytical[index_half_life]):.5f}%')
+		plt.figure(1)
 		plt.axvline(t_half_i*half_life,color='r',linestyle='dashed',linewidth=1)
 		plt.text(t_half_i*half_life+100, N_0_particles, f'${t_half_i}$' +'$\mathrm{T}_{1/2}$', color='r', fontsize=12, ha='left', va='center')
 	print('-'*20)
 
 #? Format plot 
+plt.figure(1)
 plt.legend(title='Step (years)',frameon=True,edgecolor='black',loc=[1.05,0.7])
 plt.xlabel('Time [years]',fontsize=15)
 plt.ylabel('Decay [# of particles]',fontsize=15)
@@ -74,4 +81,14 @@ plt.xlim(0,total_time)
 plt.tick_params(axis='both', direction='inout', length=6,top=True, right=True)
 plt.tight_layout()
 plt.savefig('Carbon_decay.pdf')
+plt.close()
+plt.figure(2)
+plt.legend(title='Step (years)',frameon=True,edgecolor='black',loc=[1.05,0.7])
+plt.xlabel('Time [years]',fontsize=15)
+plt.ylabel('Activity',fontsize=15)
+plt.title('$^{14}_{02}\mathrm{C}$ activity over time',fontsize=15)
+plt.xlim(0,total_time)
+plt.tick_params(axis='both', direction='inout', length=6,top=True, right=True)
+plt.tight_layout()
+plt.savefig('Carbon_activity.pdf')
 plt.close()
