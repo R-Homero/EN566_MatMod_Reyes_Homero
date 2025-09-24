@@ -63,8 +63,8 @@ for indx,angle_i in enumerate(angles):
 					c_value = C_coefficient[ci]['v<=14']
 				else:
 					c_value = C_coefficient[ci]['v>14'] / v_magnitude
-			d_x 	= ( (c_value * 0.5 * air_density * a_frontal) * v_magnitude * dt) / mass
-			d_y 	= ( (c_value * 0.5 * air_density * a_frontal) * v_magnitude * dt) / mass
+			d_x 	= ( (c_value * air_density * a_frontal) * v_magnitude * dt) / mass
+			d_y 	= ( (c_value * air_density * a_frontal) * v_magnitude * dt) / mass
 			#? Magnus force
 			spin_x 	= backspin * v_y * dt
 			spin_y 	= backspin * v_x * dt
