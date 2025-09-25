@@ -43,7 +43,7 @@ plt.plot(a_points,A_analytical,linestyle='solid',color='k',label='Analytical',li
 #? Euler method for parsed timestep(s)
 decay_data = {} 
 for indx,step in enumerate(timesteps_selected):
-	t_points 			= np.arange(0,total_time+step,1000)
+	t_points 			= np.arange(0,total_time+step,step)
 	index_1_half_life 	= np.abs(t_points - half_life).argmin()
 	index_2_half_life 	= np.abs(t_points - 2*half_life).argmin()
 	index_3_half_life 	= np.abs(t_points - 3*half_life).argmin()
