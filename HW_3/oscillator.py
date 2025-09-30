@@ -42,4 +42,33 @@ for t_i in integration_time:
 	#. Update values for next iteration
 	theta_i 	= theta_i_plus_1
 	omega_i 	= omega_i_plus_1
-	
+
+#* Plot
+y_min = min(min(theta_time), min(omega_time)) * 1.1
+y_max = max(max(theta_time), max(omega_time)) * 1.1
+
+plt.figure(1).set_figwidth(5)
+plt.plot(integration_time, theta_time[:-1], color='blue',)
+plt.gca().yaxis.set_tick_params(color='blue')
+plt.xlabel('Time (s)', fontsize=14)
+plt.tick_params(axis='both', direction='inout', length=6,top=True, right=True)
+
+ax = plt.gca()  
+ax.set_ylabel('$\\theta$ [rad]', color='blue',fontsize=14)
+ax.tick_params(axis='y', labelcolor='b', labelsize=12,length=6)
+ax.set_ylim(y_min, y_max)
+#. Second y-axis for omega 
+ax2 = ax.twinx()  
+ax2.plot(integration_time, np.array(omega_time[:-1]), color='red',) 
+ax2.spines['right'].set_color('red')
+ax2.set_ylabel('$\\Omega$ [rad/s]', color='red',fontsize=14)
+ax2.set_ylim(y_min, y_max)
+ax2.tick_params(axis='y',  direction='inout', labelcolor='red',labelsize=12,length=6,color='red')
+plt.title('Oscillatory  motion in simple pendulum')
+plt.gca().spines['left'].set_color('blue')
+# plt.legend(frameon=True,edgecolor='black',)#loc=[1.05,0.7])
+plt.tight_layout()
+plt.savefig('Pendulum.pdf')
+plt.cla()
+plt.clf()
+plt.close()
