@@ -18,14 +18,15 @@ theta_0   	= np.radians(theta_0) #. rad
 Omega_D 	= omega_0
 
 theta_time, omega_time = [], []
-integration_time = arange(0, total_time, time_step)
+integration_time = np.arange(0, total_time+time_step, time_step)
+#* Euler-Cromer 
 for t_i in integration_time:
 	if t_i == 0:
 		theta_i 	= theta_0
 		omega_i 	= omega_0
 		theta_time.append(theta_i)
 		omega_time.append(omega_i)
-	omega_i_plus_1 	= omega_i - ((g/l)*np.sin(theta_i) + 2*gamma*omega_i _ alfa_D*np.sin(Omega_D*t_i)) * time_step
+	omega_i_plus_1 	= omega_i - ((g/l)*np.sin(theta_i) + 2*gamma*omega_i - alfa_D*np.sin(Omega_D*t_i)) * time_step
 	theta_i_plus_1 	= theta_i + omega_i_plus_1 * time_step
 	#. Check if the angle is in [-pi, pi], otherwise adjust
 	if -np.pi <= theta_i_plus_1 <= np.pi:
