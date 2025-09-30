@@ -5,12 +5,12 @@
 from 	matplotlib import pyplot 	as plt
 import 	numpy 						as np
 
-DEBUG = True
+DEBUG 		= True
 #* Constants
-g 		= 9.81  #. m/s^2
-l 		= 9.8  #. m
-gamma 	= 0.35 #. s^-1
-alfa_D 	= 0.2 #. rad/s^2
+g 			= 9.81  #. m/s^2
+l 			= 9.8  #. m
+gamma 		= 0.35 #. s^-1
+alfa_D 		= 0.2 #. rad/s^2
 mass   		= 1.0 	#. kg
 total_time 	= 40 	#. s
 time_step  	= 0.01 	#. s
@@ -20,7 +20,7 @@ theta_0   	= np.radians(theta_0) #. rad
 Omega_D 	= omega_0
 
 theta_time, omega_time = [], []
-PE, KE, TE = [], [], []
+PE, KE, TE 			= [], [], []
 integration_time = np.arange(0, total_time+time_step, time_step)
 #* Euler-Cromer 
 for t_i in integration_time:
@@ -58,8 +58,8 @@ for t_i in integration_time:
 	omega_i 	= omega_i_plus_1
 
 #* Plot angle and angular velocity
-y_min = min(min(theta_time), min(omega_time)) * 1.1
-y_max = max(max(theta_time), max(omega_time)) * 1.1
+y_min 			= min(min(theta_time), min(omega_time)) * 1.1
+y_max 			= max(max(theta_time), max(omega_time)) * 1.1
 
 plt.figure(1).set_figwidth(5)
 plt.plot(integration_time, theta_time[:-1], color='blue',)
@@ -68,12 +68,12 @@ plt.xlabel('Time (s)', fontsize=14)
 plt.tick_params(axis='both', direction='inout', length=6,top=True, right=True)
 plt.title('Oscillatory  motion in simple pendulum')
 
-ax = plt.gca()  
+ax 				= plt.gca()  
 ax.set_ylabel('$\\theta$ [rad]', color='blue',fontsize=14)
 ax.tick_params(axis='y', labelcolor='b', labelsize=12,length=6)
 ax.set_ylim(y_min, y_max)
 #. Second y-axis for omega 
-ax2 = ax.twinx()  
+ax2 			= ax.twinx()  
 ax2.plot(integration_time, np.array(omega_time[:-1]), color='red',) 
 ax2.spines['right'].set_color('red')
 ax2.set_ylabel('$\\Omega$ [rad/s]', color='red',fontsize=14)
@@ -125,9 +125,9 @@ def theta_dependency(linear, theta_i,k_n):
 		elif k_n ==3:
 			return np.sin(theta_i+eval('k'+str(k_n)+'_theta'))
 
-rk_theta_time, rk_omega_time = [], []
-rk_PE, rk_KE, rk_TE = [], [], []
-linear = True
+rk_theta_time, rk_omega_time 	= [], []
+rk_PE, rk_KE, rk_TE 			= [], [], []
+linear 							= True
 for t_i in integration_time:
 	if t_i == 0:
 		theta_i 	= theta_0
@@ -176,20 +176,21 @@ for t_i in integration_time:
 	theta_i 	= theta_i_plus_1
 	omega_i 	= omega_i_plus_1
 #* Plot angle and angular velocity (RK4)
-y_min = min(min(rk_theta_time), min(rk_omega_time)) * 1.1
-y_max = max(max(rk_theta_time), max(rk_omega_time)) * 1.1
+y_min 			= min(min(rk_theta_time), min(rk_omega_time)) * 1.1
+y_max 			= max(max(rk_theta_time), max(rk_omega_time)) * 1.1
 plt.figure(3).set_figwidth(5)
 plt.plot(integration_time, rk_theta_time[:-1], color='blue',)
 plt.gca().yaxis.set_tick_params(color='blue')
 plt.xlabel('Time (s)', fontsize=14)
 plt.tick_params(axis='both', direction='inout', length=6,top=True, right=True)
 plt.title('Oscillatory  motion (RK4)')
-ax = plt.gca()
+
+ax 				= plt.gca()
 ax.set_ylabel('$\\theta$ [rad]', color='blue',fontsize=14)
 ax.tick_params(axis='y', labelcolor='b', labelsize=12,length=6)
 ax.set_ylim(y_min, y_max)
 #. Second y-axis for omega
-ax2 = ax.twinx()
+ax2 			= ax.twinx()
 ax2.plot(integration_time, np.array(rk_omega_time[:-1]), color='red',)
 ax2.spines['right'].set_color('red')
 ax2.set_ylabel('$\\Omega$ [rad/s]', color='red',fontsize=14)
