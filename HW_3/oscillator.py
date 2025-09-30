@@ -19,14 +19,20 @@ theta_0   	= np.radians(theta_0) #. rad
 Omega_D 	= omega_0
 
 theta_time, omega_time = [], []
+PE, KE, TE = [], [], []
 integration_time = np.arange(0, total_time+time_step, time_step)
 #* Euler-Cromer 
 for t_i in integration_time:
 	if t_i == 0:
 		theta_i 	= theta_0
 		omega_i 	= omega_0
+		pe_i 		= m*g*l*(theta_i**2)/2
+		ke_i 		= m*(l*omega_i)**2/2
 		theta_time.append(theta_i)
 		omega_time.append(omega_i)
+		PE.append(pe_i)
+		KE.append(ke_i)
+		TE.append(pe_i+ke_i)
 	omega_i_plus_1 	= omega_i - ((g/l)*np.sin(theta_i) + 2*gamma*omega_i - alfa_D*np.sin(Omega_D*t_i)) * time_step
 	theta_i_plus_1 	= theta_i + omega_i_plus_1 * time_step
 	#. Check if the angle is in [-pi, pi], otherwise adjust
@@ -37,9 +43,15 @@ for t_i in integration_time:
 			theta_i_plus_1 -= 2*np.pi
 		elif theta_i_plus_1 < -np.pi:
 			theta_i_plus_1 += 2*np.pi
+	#. Recalculate energies
+	pe_i 		= m*g*l*(theta_i_plus_1**2)/2
+	ke_i 		= m*(l*omega_i_plus_1)**2/2 
 	#. Store values
 	theta_time.append(theta_i_plus_1)
 	omega_time.append(omega_i_plus_1)
+	PE.append(pe_i)
+	KE.append(ke_i)
+	TE.append(pe_i+ke_i)
 	#. Update values for next iteration
 	theta_i 	= theta_i_plus_1
 	omega_i 	= omega_i_plus_1
