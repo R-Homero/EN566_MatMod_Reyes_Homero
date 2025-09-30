@@ -34,10 +34,10 @@ for t_i in arange(0, total_time, time_step):
 			theta_i_plus_1 -= 2*np.pi
 		elif theta_i_plus_1 < -np.pi:
 			theta_i_plus_1 += 2*np.pi
-	#. Store values 
+	#. Store values
 	theta_time.append(theta_i_plus_1)
 	omega_time.append(omega_i_plus_1)
-	#. Update values for next iteration 
+	#. Update values for next iteration
 	theta_i 	= theta_i_plus_1
 	omega_i 	= omega_i_plus_1
 	
