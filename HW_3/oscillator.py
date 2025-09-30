@@ -91,6 +91,7 @@ def theta_dependency(linear, theta_i,k_n):
 	if DEBUG:
 		print('-'*45) if k_n ==3 else None
 	if linear:
+		print(f'  Returning linear term') if DEBUG else None
 		if k_n ==0:
 			return theta_i
 		elif k_n ==1 or k_n ==2:
@@ -98,6 +99,7 @@ def theta_dependency(linear, theta_i,k_n):
 		elif k_n ==3:
 			return theta_i + eval('k'+str(k_n)+'_theta')
 	else:
+		print(f'  Returning nonlinear term') if DEBUG else None
 		if k_n ==0:
 			return np.sin(theta_i)
 		elif k_n ==1 or k_n ==2:
