@@ -5,6 +5,7 @@
 from 	matplotlib import pyplot 	as plt
 import 	numpy 						as np
 
+DEBUG = True
 #* Constants
 g 		= 9.81  #. m/s^2
 l 		= 9.8  #. m
