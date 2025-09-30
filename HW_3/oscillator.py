@@ -11,6 +11,7 @@ g 		= 9.81  #. m/s^2
 l 		= 9.8  #. m
 gamma 	= 0.35 #. s^-1
 alfa_D 	= 0.2 #. rad/s^2
+mass   		= 1.0 	#. kg
 total_time 	= 40 	#. s
 time_step  	= 0.01 	#. s
 omega_0   	= 0.0  	#. rad/s
