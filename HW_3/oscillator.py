@@ -72,3 +72,88 @@ plt.savefig('Pendulum.pdf')
 plt.cla()
 plt.clf()
 plt.close()
+
+#* Runge-Kutta 4th Order
+def theta_dependency(linear, theta_i,k_n):
+	print(f'Linear: {linear}, theta: {theta_i:.2e}, k_n: k{k_n}_theta') if DEBUG else None
+	if DEBUG:
+		print('-'*45) if k_n ==3 else None
+	if linear:
+		if k_n ==0:
+			return theta_i
+		elif k_n ==1 or k_n ==2:
+			return theta_i + 0.5*eval('k'+str(k_n)+'_theta')
+		elif k_n ==3:
+			return theta_i + eval('k'+str(k_n)+'_theta')
+	else:
+		if k_n ==0:
+			return np.sin(theta_i)
+		elif k_n ==1 or k_n ==2:
+			return np.sin(theta_i+0.5*eval('k'+str(k_n)+'_theta'))
+		elif k_n ==3:
+			return np.sin(theta_i+eval('k'+str(k_n)+'_theta'))
+
+rk_theta_time, rk_omega_time = [], []
+linear = True
+for t_i in integration_time:
+	if t_i == 0:
+		theta_i 	= theta_0
+		omega_i 	= omega_0
+		rk_theta_time.append(theta_i)
+		rk_omega_time.append(omega_i)
+
+	#. k-equations
+	k1_omega = (- (g/l)*theta_dependency(linear,theta_i,0) - 2*gamma*omega_i + alfa_D*np.sin(Omega_D*t_i)) * time_step
+	k1_theta = omega_i * time_step
+
+	k2_omega = (- (g/l)*theta_dependency(linear,theta_i,1) - 2*gamma*(omega_i + 0.5*k1_omega) + alfa_D*np.sin(Omega_D*(t_i + 0.5*time_step))) * time_step
+	k2_theta = (omega_i + 0.5*k1_omega) * time_step
+
+	k3_omega = (- (g/l)*theta_dependency(linear,theta_i,2) - 2*gamma*(omega_i + 0.5*k2_omega) + alfa_D*np.sin(Omega_D*(t_i + 0.5*time_step))) * time_step
+	k3_theta = (omega_i + 0.5*k2_omega) * time_step
+
+	k4_omega = (- (g/l)*theta_dependency(linear,theta_i,3)) - 2*gamma*(omega_i + k3_omega) + alfa_D*np.sin(Omega_D*(t_i + time_step)) * time_step
+	k4_theta = (omega_i + k3_omega) * time_step
+
+	omega_i_plus_1 = omega_i + (k1_omega + 2*k2_omega + 2*k3_omega + k4_omega) / 6
+	theta_i_plus_1 = theta_i + (k1_theta + 2*k2_theta + 2*k3_theta + k4_theta) / 6
+	#. Check if the angle is in [-pi, pi], otherwise adjust
+	if -np.pi <= theta_i_plus_1 <= np.pi:
+		pass
+	else:
+		if theta_i_plus_1 > np.pi:
+			theta_i_plus_1 -= 2*np.pi
+		elif theta_i_plus_1 < -np.pi:
+			theta_i_plus_1 += 2*np.pi
+	#. Store values
+	rk_omega_time.append(omega_i_plus_1)
+	rk_theta_time.append(theta_i_plus_1)
+	#. Update values for next iteration
+	theta_i 	= theta_i_plus_1
+	omega_i 	= omega_i_plus_1
+#* Plot
+y_min = min(min(rk_theta_time), min(rk_omega_time)) * 1.1
+y_max = max(max(rk_theta_time), max(rk_omega_time)) * 1.1
+plt.figure(2).set_figwidth(5)
+plt.plot(integration_time, rk_theta_time[:-1], color='blue',)
+plt.gca().yaxis.set_tick_params(color='blue')
+plt.xlabel('Time (s)', fontsize=14)
+plt.tick_params(axis='both', direction='inout', length=6,top=True, right=True)
+plt.title('Oscillatory  motion (RK4)')
+ax = plt.gca()
+ax.set_ylabel('$\\theta$ [rad]', color='blue',fontsize=14)
+ax.tick_params(axis='y', labelcolor='b', labelsize=12,length=6)
+ax.set_ylim(y_min, y_max)
+#. Second y-axis for omega
+ax2 = ax.twinx()
+ax2.plot(integration_time, np.array(rk_omega_time[:-1]), color='red',)
+ax2.spines['right'].set_color('red')
+ax2.set_ylabel('$\\Omega$ [rad/s]', color='red',fontsize=14)
+ax2.set_ylim(y_min, y_max)
+ax2.tick_params(axis='y',  direction='inout', labelcolor='red',labelsize=12,length=6,color='red')
+plt.gca().spines['left'].set_color('blue')
+plt.tight_layout()
+plt.savefig('Pendulum_RK4.pdf')
+plt.cla()
+plt.clf()
+plt.close()
