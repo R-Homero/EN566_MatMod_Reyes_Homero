@@ -126,13 +126,19 @@ def theta_dependency(linear, theta_i,k_n):
 			return np.sin(theta_i+eval('k'+str(k_n)+'_theta'))
 
 rk_theta_time, rk_omega_time = [], []
+rk_PE, rk_KE, rk_TE = [], [], []
 linear = True
 for t_i in integration_time:
 	if t_i == 0:
 		theta_i 	= theta_0
 		omega_i 	= omega_0
+		pe_i 		= mass*g*l*(theta_i**2)/2
+		ke_i 		= mass*(l*omega_i)**2/2
 		rk_theta_time.append(theta_i)
 		rk_omega_time.append(omega_i)
+		rk_PE.append(pe_i)
+		rk_KE.append(ke_i)
+		rk_TE.append(pe_i+ke_i)
 
 	#. k-equations
 	k1_omega = (- (g/l)*theta_dependency(linear,theta_i,0) - 2*gamma*omega_i + alfa_D*np.sin(Omega_D*t_i)) * time_step
@@ -157,16 +163,22 @@ for t_i in integration_time:
 			theta_i_plus_1 -= 2*np.pi
 		elif theta_i_plus_1 < -np.pi:
 			theta_i_plus_1 += 2*np.pi
+	#. Recalculate energies
+	pe_i 		= mass*g*l*(theta_i_plus_1**2)/2
+	ke_i 		= mass*(l*omega_i_plus_1)**2/2 
 	#. Store values
 	rk_omega_time.append(omega_i_plus_1)
 	rk_theta_time.append(theta_i_plus_1)
+	rk_PE.append(pe_i)
+	rk_KE.append(ke_i)
+	rk_TE.append(pe_i+ke_i)
 	#. Update values for next iteration
 	theta_i 	= theta_i_plus_1
 	omega_i 	= omega_i_plus_1
-#* Plot
+#* Plot angle and angular velocity (RK4)
 y_min = min(min(rk_theta_time), min(rk_omega_time)) * 1.1
 y_max = max(max(rk_theta_time), max(rk_omega_time)) * 1.1
-plt.figure(2).set_figwidth(5)
+plt.figure(3).set_figwidth(5)
 plt.plot(integration_time, rk_theta_time[:-1], color='blue',)
 plt.gca().yaxis.set_tick_params(color='blue')
 plt.xlabel('Time (s)', fontsize=14)
