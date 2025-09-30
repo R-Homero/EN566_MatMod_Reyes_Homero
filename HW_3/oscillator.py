@@ -2,8 +2,8 @@
 # Author: Homero Reyes
 # Date: 2024-09-30
 
-import numpy as np
-from mathplotlib import pyplot as plt
+from 	matplotlib import pyplot 	as plt
+import 	numpy 						as np
 
 #* Constants
 g 		= 9.81  #. m/s^2
