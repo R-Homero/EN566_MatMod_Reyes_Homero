@@ -28,12 +28,19 @@ initial_mass 			= 1e-12 	#. kg
 N_A 					= 6.022e23 	#. Avogadro's number
 C_atom_mass 			= 14.003 	#. g/mol
 N_0_particles 			= (initial_mass * 1e3 * N_A) / C_atom_mass
+print(f'Initial number of particles: {N_0_particles:.5e} particles')
+second_derivative_numeric = 0.5 * ( (np.log(1/2)/half_life)**2 ) * N_0_particles * np.exp(2*np.log(1/2)/half_life) * timesteps_selected[0]**2
+print(f'Truncated error: {second_derivative_numeric:.5e}')
 markers 				= ['^','s','D','p']
 
 #? Analytical solution
 a_points 				= np.arange(0,total_time+1,1)
 N_t_analytical 			= N_0_particles * np.exp(np.log(1/2)*a_points/half_life)
 A_analytical 			= -(np.log(1/2)/half_life) * N_t_analytical
+
+concentration_2_halves = N_t_analytical[2*half_life]
+print(f'Concentration at 2 half-lives: {concentration_2_halves:.5e} particles')
+print(f'Expected error: {(second_derivative_numeric/concentration_2_halves)*100:.3f} %')
 
 plt.figure(1)
 plt.plot(a_points,N_t_analytical,linestyle='solid',color='k',label='Analytical',linewidth=1.5)
