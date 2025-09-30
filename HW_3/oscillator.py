@@ -27,8 +27,8 @@ for t_i in integration_time:
 	if t_i == 0:
 		theta_i 	= theta_0
 		omega_i 	= omega_0
-		pe_i 		= m*g*l*(theta_i**2)/2
-		ke_i 		= m*(l*omega_i)**2/2
+		pe_i 		= mass*g*l*(theta_i**2)/2
+		ke_i 		= mass*(l*omega_i)**2/2
 		theta_time.append(theta_i)
 		omega_time.append(omega_i)
 		PE.append(pe_i)
@@ -45,8 +45,8 @@ for t_i in integration_time:
 		elif theta_i_plus_1 < -np.pi:
 			theta_i_plus_1 += 2*np.pi
 	#. Recalculate energies
-	pe_i 		= m*g*l*(theta_i_plus_1**2)/2
-	ke_i 		= m*(l*omega_i_plus_1)**2/2 
+	pe_i 		= mass*g*l*(theta_i_plus_1**2)/2
+	ke_i 		= mass*(l*omega_i_plus_1)**2/2 
 	#. Store values
 	theta_time.append(theta_i_plus_1)
 	omega_time.append(omega_i_plus_1)
@@ -57,7 +57,7 @@ for t_i in integration_time:
 	theta_i 	= theta_i_plus_1
 	omega_i 	= omega_i_plus_1
 
-#* Plot
+#* Plot angle and angular velocity
 y_min = min(min(theta_time), min(omega_time)) * 1.1
 y_max = max(max(theta_time), max(omega_time)) * 1.1
 
