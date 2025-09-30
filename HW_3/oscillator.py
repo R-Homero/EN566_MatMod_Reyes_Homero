@@ -85,6 +85,23 @@ plt.savefig('Pendulum.pdf')
 plt.cla()
 plt.clf()
 plt.close()
+#* Plot energies
+plt.figure(2).set_figwidth(5)
+plt.plot(integration_time, PE[:-1], label='Potential',)
+plt.plot(integration_time, KE[:-1], label='Kinetic',)
+plt.plot(integration_time, TE[:-1], label='Total',)
+plt.xlim(0, total_time)
+plt.ylim(0, max(TE)*1.1)
+plt.xlabel('Time [s]', fontsize=14)
+plt.ylabel('Energy [J]', fontsize=14)
+plt.title('Energies in simple pendulum')
+plt.tick_params(axis='both', direction='inout', length=6,top=True, right=True,labelsize=12)
+plt.legend(frameon=True, edgecolor='black', loc='upper right')
+plt.tight_layout()
+plt.savefig('Pendulum_Energies.pdf')
+plt.cla()
+plt.clf()
+plt.close() 
 
 #* Runge-Kutta 4th Order
 def theta_dependency(linear, theta_i,k_n):
