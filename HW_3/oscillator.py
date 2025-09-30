@@ -18,7 +18,8 @@ theta_0   	= np.radians(theta_0) #. rad
 Omega_D 	= omega_0
 
 theta_time, omega_time = [], []
-for t_i in arange(0, total_time, time_step):
+integration_time = arange(0, total_time, time_step)
+for t_i in integration_time:
 	if t_i == 0:
 		theta_i 	= theta_0
 		omega_i 	= omega_0
