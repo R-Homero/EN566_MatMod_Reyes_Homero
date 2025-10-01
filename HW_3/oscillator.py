@@ -171,7 +171,7 @@ for t_i in integration_time:
 			theta_i_plus_1 += 2*np.pi
 	#. Recalculate energies
 	pe_i_plus_1	= pe_i + mass*g*l*(theta_i_plus_1**2)/2
-	ke_i_plus_1	= ke_i + mass*(l*omega_i_plus_1)**2/2 
+	ke_i_plus_1	= ke_i + mass*(l*omega_i_plus_1)**2/2
 	#. Store values
 	rk_omega_time.append(omega_i_plus_1)
 	rk_theta_time.append(theta_i_plus_1)
