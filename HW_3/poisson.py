@@ -22,7 +22,7 @@ dtype = np.dtype([
     ('distance_to_center', float)
 ])
 
-grid_coordinates = np.zeros((len(points_per_axis), len(points_per_axis),4), dtype=dtype)
+grid_coordinates = np.zeros((len(points_per_axis), len(points_per_axis),4))
 center_coordinates 	= np.array([0,0])
 q_minus_coordinates = [center_coordinates[0]-charge_separation/2,center_coordinates[1]]
 q_plus_coordinates 	= [center_coordinates[0]+charge_separation/2,center_coordinates[1]]
@@ -52,19 +52,17 @@ plt.plot(q_minus_coordinates[0],q_minus_coordinates[1],'ro',markersize=3)
 fig = plt.gcf()
 ax = fig.gca()
 ax.add_patch(plt.Circle((0,0), R, color='r', fill=False, lw=2))
-plt.scatter(grid_coordinates['x'], grid_coordinates['y'], c=grid_coordinates['V_value'], cmap='viridis', s=1)
+plt.scatter(grid_coordinates[:,:,0], grid_coordinates[:,:,1], c=grid_coordinates[:,:,2], cmap='viridis', s=1)
 plt.xlim(-R*1.5, R*1.5)
 plt.ylim(-R*1.5, R*1.5)
 plt.savefig('Grid_Coordinates.pdf')
 plt.cla()
 plt.clf()
 plt.close()
-exit()
 
 delta_V = 0.0
-print(f'Jacobi algorithm for   {iteration_steps} iterations') if DEBUG else None
+print(f'Jacobi algorithm for {iteration_steps} iterations') if DEBUG else None
 print(f'Convergence threshold: {conv_threshold}') if DEBUG else None
-print(f'# of steps:            {len(range(iteration_steps))}') if DEBUG else None
 for indx,step in enumerate(range(iteration_steps)):
 	print(f'Iteration step: {step+1}/{iteration_steps}') if DEBUG and step % 500 == 0 else None
 	grid_old 				= grid_coordinates.copy()
