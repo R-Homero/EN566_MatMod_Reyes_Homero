@@ -16,7 +16,7 @@ mass   		= 1.0 	#. kg
 total_time 	= 40 	#. s
 time_step  	= 0.01 	#. s
 omega_0   	= 0.0  	#. rad/s
-theta_0   	= 30 	#. degrees
+theta_0   	= 1 	#. degrees
 theta_0   	= np.radians(theta_0) #. rad
 Omega_D 	= omega_0
 
