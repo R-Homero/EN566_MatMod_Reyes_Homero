@@ -109,8 +109,8 @@ for indx,step in enumerate(range(iteration_steps)):
 #? Figure to visualize coordinates 
 plt.figure(2)
 plt.Circle((0,0), R, color='r', fill=False)
-plt.plot(0,center_coordinates[1],'ro')
-plt.plot(charge_separation,center_coordinates[1],'bo')
+plt.plot(0,center_coordinates[1],'ro',markersize=3)
+plt.plot(charge_separation,center_coordinates[1],'bo',markersize=3)
 fig = plt.gcf()
 ax = fig.gca()
 ax.add_patch(plt.Circle((charge_separation,0), R, color='r', fill=False, lw=2))
