@@ -94,7 +94,6 @@ for indx,step in enumerate(range(iteration_steps)):
 			break
 #? Figure to visualize coordinates 
 plt.figure(2)
-# plt.Circle(center_coordinates, R, color='r', fill=False)
 plt.plot(q_minus_coordinates[0],q_minus_coordinates[1],'ro',markersize=3)
 plt.plot(q_plus_coordinates[0],q_plus_coordinates[1],'bo',markersize=3)
 fig = plt.gcf()
