@@ -88,11 +88,11 @@ for indx,step in enumerate(range(iteration_steps)):
 				# V_ij_delta 	= delta_V + np.abs(V_old[i, j, 2]-V_ij_plus_1)
 			grid_coordinates[i, j, 2] = V_ij_plus_1
 	#. Check convergence
-	# if step > 200:
-	# 	Delta_V = np.max(np.abs(grid_coordinates[:, :, 2] - V_old))
-	# 	if Delta_V < conv_threshold:
-	# 		print(f'Converged after {step+1} steps with Delta_V: {Delta_V:.2e}') if DEBUG else None
-	# 		break
+	if step > 200:
+		Delta_V = np.max(np.abs(grid_coordinates[:, :, 2] - V_old))
+		if Delta_V < conv_threshold:
+			print(f'Converged after {step+1} steps with Delta_V: {Delta_V:.2e}') if DEBUG else None
+			break
 #? Figure to visualize coordinates 
 plt.figure(2)
 plt.Circle((0,0), R, color='r', fill=False)
