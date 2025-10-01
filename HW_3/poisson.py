@@ -16,13 +16,12 @@ epsilon_0 			= 8.854e-12
 Q_over_epsilon_0 	= 1.0 
 points_per_axis 	= np.arange(-R*1.5, R*1.5, delta_grid)
 
-grid_coordinates = np.zeros((len(points_per_axis), len(points_per_axis),4))
+grid_coordinates 	= np.zeros((len(points_per_axis), len(points_per_axis),4))
 center_coordinates 	= np.take(points_per_axis, points_per_axis.size // 2)
-points_per_axis_middle_index = len(points_per_axis) // 2
 q_minus_coordinates = [center_coordinates[0], center_coordinates[1]]
 q_plus_coordinates 	= [center_coordinates[0] + charge_separation, center_coordinates[1]]
-q_plus_indices = np.argmin(np.abs(points_per_axis - q_plus_coordinates[0])), np.argmin(np.abs(points_per_axis - q_plus_coordinates[1]))
-q_minus_indices = np.argmin(np.abs(points_per_axis - q_minus_coordinates[0])), np.argmin(np.abs(points_per_axis - q_minus_coordinates[1]))
+q_plus_indices 		= np.argmin(np.abs(points_per_axis - q_plus_coordinates[0])), np.argmin(np.abs(points_per_axis - q_plus_coordinates[1]))
+q_minus_indices 	= np.argmin(np.abs(points_per_axis - q_minus_coordinates[0])), np.argmin(np.abs(points_per_axis - q_minus_coordinates[1]))
 
 print(f'Charge location')
 print(f'\t+q: {[f"{float(x):.2f}" for x in q_plus_coordinates]}') if DEBUG else None
