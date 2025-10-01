@@ -1,6 +1,6 @@
 # Oscillatory motion script
 # Author: Homero Reyes
-# Date: 2024-09-30
+# Date: 2025-09-30
 
 from 	matplotlib import pyplot 	as plt
 import 	numpy 						as np
