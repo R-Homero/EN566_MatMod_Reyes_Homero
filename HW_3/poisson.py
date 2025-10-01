@@ -18,9 +18,10 @@ points_per_axis 	= np.arange(-R*1.5, R*1.5, delta_grid)
 
 grid_coordinates 	= np.zeros((len(points_per_axis), len(points_per_axis),4))
 center_coordinates 	= np.take(points_per_axis, points_per_axis.size // 2)
+index_right_to_center = np.argmin(np.abs(points_per_axis - (center_coordinates + charge_separation)))
 center_coordinates 	= [center_coordinates, center_coordinates]
 q_minus_coordinates = [center_coordinates[0], center_coordinates[1]]
-q_plus_coordinates 	= [center_coordinates[0] + charge_separation, center_coordinates[1]]
+q_plus_coordinates 	= [points_per_axis[index_right_to_center], center_coordinates[1]]
 q_plus_indices 		= np.argmin(np.abs(points_per_axis - q_plus_coordinates[0])), np.argmin(np.abs(points_per_axis - q_plus_coordinates[1]))
 q_minus_indices 	= np.argmin(np.abs(points_per_axis - q_minus_coordinates[0])), np.argmin(np.abs(points_per_axis - q_minus_coordinates[1]))
 
@@ -32,25 +33,22 @@ print(f'Grid points per axis: {len(points_per_axis)}') if DEBUG else None
 for i, x in enumerate(points_per_axis):
 	for j, y in enumerate(points_per_axis):
 		distance_to_center 	= np.sqrt((x - center_coordinates[0])**2 + (y - center_coordinates[1])**2)
-		if distance_to_center < R:
-			distance_to_q_plus 	= np.sqrt((x - q_plus_coordinates[0])**2 + (y - q_plus_coordinates[1])**2)
-			distance_to_q_minus = np.sqrt((x - q_minus_coordinates[0])**2 + (y - q_minus_coordinates[1])**2)
-			# v_plus 	= 1.0 / (4 * np.pi) * (Q_over_epsilon_0 / distance_to_q_plus)
-			# v_minus = -1.0 / (4 * np.pi) * (Q_over_epsilon_0 / distance_to_q_minus)
-			# V_value = v_plus + v_minus
-			V_value = 0.0
+		if (x,y) == (q_plus_coordinates[0], q_plus_coordinates[1]):
+			V_value = Q_over_epsilon_0 / epsilon_0
+		elif (x,y) == (q_minus_coordinates[0], q_minus_coordinates[1]):
+			V_value = -Q_over_epsilon_0 / epsilon_0
 		else:
 			V_value = 0.0
 		grid_coordinates[i, j] = (x, y, V_value, distance_to_center)
 #? Figure to visualize coordinates 
 plt.figure(1)
 plt.Circle((0,0), R, color='r', fill=False)
-plt.plot(q_plus_coordinates[0],q_plus_coordinates[1],'bo',markersize=3)
-plt.plot(q_minus_coordinates[0],q_minus_coordinates[1],'ro',markersize=3)
+# plt.plot(q_plus_coordinates[0],q_plus_coordinates[1],'bo',markersize=3)
+# plt.plot(q_minus_coordinates[0],q_minus_coordinates[1],'ro',markersize=3)
 fig = plt.gcf()
 ax = fig.gca()
 ax.add_patch(plt.Circle((0,0), R, color='r', fill=False, lw=2))
-plt.scatter(grid_coordinates[:,:,0], grid_coordinates[:,:,1], c=grid_coordinates[:,:,2], cmap='viridis', s=1)
+plt.scatter(grid_coordinates[:,:,0], grid_coordinates[:,:,1], c=grid_coordinates[:,:,2], cmap='viridis', s=3)
 plt.xlim(-R*1.5, R*1.5)
 plt.ylim(-R*1.5, R*1.5)
 plt.savefig('Grid_Coordinates.pdf')
