@@ -66,8 +66,8 @@ for indx,step in enumerate(range(iteration_steps)):
 	V_inside 				= V_old[grid_old[:, :, 3] < R]
 	V_outside 				= V_old[grid_old[:, :, 3] >= R]
 	positions_old_inside 	= grid_old[grid_old[:, :, 3] < R]
-	for i in range(len(points_per_axis)):
-		for j in range(len(points_per_axis)):
+	for i in range(1,len(points_per_axis)-1):
+		for j in range(1,len(points_per_axis)-1):
 			x, y, V_ij, distance_to_center = grid_coordinates[i, j]
 			#. Boundary condition
 			if distance_to_center >= R:
