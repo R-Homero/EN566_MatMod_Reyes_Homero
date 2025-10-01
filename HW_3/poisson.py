@@ -72,28 +72,19 @@ for indx,step in enumerate(range(iteration_steps)):
 			#. Boundary condition
 			if distance_to_center >= R:
 				V_ij_plus_1 = 0.0
-			#. Charge positions
-			# elif (x == center_coordinates[0]-charge_separation/2) and (y == center_coordinates[1]):
-			# elif (x == 0) and (y == 0):
-			# elif np.isclose(x, 0.0) and np.isclose(y, 0.0):
-			elif x == q_minus_coordinates[0] and y == q_minus_coordinates[1]:
+			#. +q charge
+			elif (x,y) == (q_minus_coordinates[0], q_minus_coordinates[1]):
 				V_ij_plus_1 = -1.0
-				print(f'\t- q @ ({x:.1f},{y:.1e})') if DEBUG and step % 500 == 0 else None
-				# print(f'Updating V at ({i},{j}): {V_ij:.4f} -> {V_ij_plus_1:.4f}') if DEBUG and step % 500 == 0 else None
-				# exit()
-			# elif (x == charge_separation) and (y == 0):
-			elif x == q_plus_coordinates[0] and y == q_plus_coordinates[1]:
+			#. -q charge 
+			elif (x,y) == (q_plus_coordinates[0], q_plus_coordinates[1]):
 				V_ij_plus_1 = 1.0
-				print(f'\t+ q @ ({x:1f},{y:.1f})') if DEBUG and step % 500 == 0 else None
-				# exit()
-				# print(f'Updating V at ({i},{j}): {V_ij:.4f} -> {V_ij_plus_1:.4f}') if DEBUG and step % 500 == 0 else None
 			else:
 				V_left   	= grid_coordinates[i-1, j, 2] 
 				V_right 	= grid_coordinates[i+1, j, 2] 
 				V_down 		= grid_coordinates[i, j-1, 2] 
 				V_up		= grid_coordinates[i, j+1, 2]
 				V_ij_plus_1 = (V_up + V_down + V_left + V_right) / 4
-				# print(f'Updating V at ({i},{j}): {V_ij:.4f} -> {V_ij_plus_1:.4f}') if DEBUG and step % 500 == 0 else None
+				print(f'Updating V at ({i},{j}): {V_ij:.4f} -> {V_ij_plus_1:.4f}') if DEBUG and step % 500 == 0 else None
 				# V_ij_delta 	= delta_V + np.abs(V_old[i, j, 2]-V_ij_plus_1)
 			grid_coordinates[i, j, 2] = V_ij_plus_1
 	#. Check convergence
