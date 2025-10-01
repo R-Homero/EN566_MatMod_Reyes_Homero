@@ -6,6 +6,7 @@ from 	matplotlib import pyplot 	as plt
 import 	numpy 						as np
 
 DEBUG 		= True
+#* ========================================================================================================== 
 #* Constants
 g 			= 9.81  #. m/s^2
 l 			= 9.8  #. m
@@ -19,9 +20,10 @@ theta_0   	= 30 	#. degrees
 theta_0   	= np.radians(theta_0) #. rad
 Omega_D 	= omega_0
 
-theta_time, omega_time = [], []
-PE, KE, TE 			= [], [], []
-integration_time = np.arange(0, total_time+time_step, time_step)
+theta_time, omega_time 	= [], []
+PE, KE, TE 				= [], [], []
+integration_time 		= np.arange(0, total_time+time_step, time_step)
+#* ========================================================================================================== 
 #* Euler-Cromer 
 for t_i in integration_time:
 	if t_i == 0:
@@ -56,7 +58,7 @@ for t_i in integration_time:
 	#. Update values for next iteration
 	theta_i 	= theta_i_plus_1
 	omega_i 	= omega_i_plus_1
-
+#* .................................................................
 #* Plot angle and angular velocity
 y_min 			= min(min(theta_time), min(omega_time)) * 1.1
 y_max 			= max(max(theta_time), max(omega_time)) * 1.1
@@ -85,6 +87,7 @@ plt.savefig('Pendulum.pdf')
 plt.cla()
 plt.clf()
 plt.close()
+#* .................................................................
 #* Plot energies
 plt.figure(2).set_figwidth(5)
 plt.plot(integration_time, PE[:-1], label='Potential',)
@@ -103,6 +106,7 @@ plt.cla()
 plt.clf()
 plt.close() 
 
+#* ==========================================================================================================
 #* Runge-Kutta 4th Order
 def theta_dependency(linear, theta_i,k_n):
 	print(f'Linear: {linear}, theta: {theta_i:.2e}, k_n: k{k_n}_theta') if DEBUG else None
@@ -175,6 +179,7 @@ for t_i in integration_time:
 	#. Update values for next iteration
 	theta_i 	= theta_i_plus_1
 	omega_i 	= omega_i_plus_1
+#* .................................................................
 #* Plot angle and angular velocity (RK4)
 y_min 			= min(min(rk_theta_time), min(rk_omega_time)) * 1.1
 y_max 			= max(max(rk_theta_time), max(rk_omega_time)) * 1.1
@@ -202,6 +207,7 @@ plt.savefig('Pendulum_RK4.pdf')
 plt.cla()
 plt.clf()
 plt.close()
+#* .................................................................
 #* Plot energies (RK4)
 plt.figure(4).set_figwidth(5)
 plt.plot(integration_time, rk_PE[:-1], label='Potential',)
