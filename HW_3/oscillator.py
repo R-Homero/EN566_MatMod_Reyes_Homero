@@ -47,8 +47,8 @@ for t_i in integration_time:
 		elif theta_i_plus_1 < -np.pi:
 			theta_i_plus_1 += 2*np.pi
 	#. Recalculate energies
-	pe_i 		= mass*g*l*(theta_i_plus_1**2)/2
-	ke_i 		= mass*(l*omega_i_plus_1)**2/2 
+	pe_i_plus_1		= pe_i + mass*g*l*(theta_i_plus_1**2)/2
+	ke_i_plus_1		= ke_i + mass*(l*omega_i_plus_1)**2/2 
 	#. Store values
 	theta_time.append(theta_i_plus_1)
 	omega_time.append(omega_i_plus_1)
@@ -58,6 +58,8 @@ for t_i in integration_time:
 	#. Update values for next iteration
 	theta_i 	= theta_i_plus_1
 	omega_i 	= omega_i_plus_1
+	pe_i 		= pe_i_plus_1
+	ke_i 		= ke_i_plus_1
 #* .................................................................
 #* Plot angle and angular velocity
 y_min 			= min(min(theta_time), min(omega_time)) * 1.1
