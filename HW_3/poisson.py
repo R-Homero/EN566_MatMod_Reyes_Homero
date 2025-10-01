@@ -85,7 +85,6 @@ for indx,step in enumerate(range(iteration_steps)):
 				V_up		= grid_coordinates[i, j+1, 2]
 				V_ij_plus_1 = (V_up + V_down + V_left + V_right) / 4
 				print(f'Updating V at ({i},{j}): {V_ij:.4f} -> {V_ij_plus_1:.4f}') if DEBUG and step % 500 == 0 else None
-				# V_ij_delta 	= delta_V + np.abs(V_old[i, j, 2]-V_ij_plus_1)
 			grid_coordinates[i, j, 2] = V_ij_plus_1
 	#. Check convergence
 	if step > 200:
