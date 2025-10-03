@@ -61,8 +61,8 @@ if DEBUG:
 	plt.clf()
 	plt.close()
 
-number_of_lines = 20
-start_jacobi_time = time.time()
+number_of_lines 			= 20
+start_jacobi_time 			= time.time()
 print(f'\nStarting Jacobi algorithm for: {iteration_steps} iterations') if DEBUG else None
 print(f'Convergence threshold:         {conv_threshold}') if DEBUG else None
 for indx,step in enumerate(range(iteration_steps)):
@@ -94,7 +94,7 @@ for indx,step in enumerate(range(iteration_steps)):
 	#? Figure to visualize equipotential lines
 	if (step < 200 and step % 2 == 0) or (step > 200 and step % 50 == 0):
 		equipotentials 	= np.linspace(np.min(grid_coordinates[:, :, 2]), np.max(grid_coordinates[:, :, 2]), number_of_lines)
-		plt.figure(3)
+		plt.figure(2)
 		plt.contour(grid_coordinates[:, :, 0], grid_coordinates[:, :, 1], grid_coordinates[:, :, 2],
 					levels = equipotentials,
 					cmap='winter',
@@ -133,19 +133,18 @@ print(f'GIF created in:                {time.time() - start_time_gif:.2f} s') if
 print(f'Removing Equipotential_Lines_*.pdf and sorted_figures.txt') if DEBUG else None
 subprocess.run('rm *Equipotential_Lines_*.pdf sorted_figures.txt', shell=True)
 
-#? Figure to visualize coordinates 
-plt.figure(2)
-plt.plot(q_minus_coordinates[0],q_minus_coordinates[1],'ro',markersize=3)
-plt.plot(q_plus_coordinates[0],q_plus_coordinates[1],'bo',markersize=3)
-fig = plt.gcf()
-ax = fig.gca()
-# ax.add_patch(plt.Circle((charge_separation,0), R, color='r', fill=False, lw=2))
-
-plt.scatter(grid_coordinates[:, :, 0], grid_coordinates[:, :, 1], c=grid_coordinates[:, :, 2], cmap='viridis', s=1)
-plt.xlim(-R*1.5, R*1.5)
-plt.ylim(-R*1.5, R*1.5)
-plt.title(f'Potential after {step+1} iterations.pdf')
-plt.savefig(f'Potential_iterations.pdf')
-plt.cla()
-plt.clf()
-plt.close()
+if DEBUG:
+	#? Figure to visualize coordinates when convergence is reached
+	plt.figure(3)
+	plt.plot(q_minus_coordinates[0],q_minus_coordinates[1],'ro',markersize=3)
+	plt.plot(q_plus_coordinates[0],q_plus_coordinates[1],'bo',markersize=3)
+	fig = plt.gcf()
+	ax 	= fig.gca()
+	plt.scatter(grid_coordinates[:, :, 0], grid_coordinates[:, :, 1], c=grid_coordinates[:, :, 2], cmap='viridis', s=1)
+	plt.xlim(-R*1.5, R*1.5)
+	plt.ylim(-R*1.5, R*1.5)
+	plt.title(f'Potential after {step+1} iterations.pdf')
+	plt.savefig(f'Potential_iterations.pdf')
+	plt.cla()
+	plt.clf()
+	plt.close()
