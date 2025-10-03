@@ -29,6 +29,7 @@ q_plus_indices 		= np.argmin(np.abs(points_per_axis - q_plus_coordinates[0])), n
 q_minus_indices 	= np.argmin(np.abs(points_per_axis - q_minus_coordinates[0])), np.argmin(np.abs(points_per_axis - q_minus_coordinates[1]))
 
 print(f'WARNING: This script requires ImageMagick to create the Equipotential.gif file.') if DEBUG else None
+print(f'WARNING: GIF file creation slows execution time.') if DEBUG else None
 print(f'\nCharge location')
 print(f'\t+q: {[f"{float(x):.2f}" for x in q_plus_coordinates]}') if DEBUG else None
 print(f'\t-q: {[f"{float(x):.2f}" for x in q_minus_coordinates]}') if DEBUG else None
@@ -48,8 +49,8 @@ print(f'Grid initialized with shape:  {grid_coordinates.shape}') if DEBUG else N
 if DEBUG:
 	#? Figure to visualize initial coordinates 
 	plt.figure(1)
-	plt.plot(q_plus_coordinates[0],q_plus_coordinates[1],'b',markersize=3)
-	plt.plot(q_minus_coordinates[0],q_minus_coordinates[1],'r',markersize=3)
+	plt.plot(q_plus_coordinates[0],q_plus_coordinates[1],'b',markersize=3,marker='o')
+	plt.plot(q_minus_coordinates[0],q_minus_coordinates[1],'r',markersize=3,marker='o')
 	fig = plt.gcf()
 	ax = fig.gca()
 	plt.scatter(grid_coordinates[:,:,0], grid_coordinates[:,:,1], c=grid_coordinates[:,:,2], cmap='viridis', s=3)
