@@ -60,11 +60,11 @@ plt.cla()
 plt.clf()
 plt.close()
 
-delta_V = 0.0
-print(f'Jacobi algorithm for {iteration_steps} iterations') if DEBUG else None
-print(f'Convergence threshold: {conv_threshold}') if DEBUG else None
+number_of_lines = 20
+start_jacobi_time = time.time()
+print(f'\nStarting Jacobi algorithm for: {iteration_steps} iterations') if DEBUG else None
+print(f'Convergence threshold:         {conv_threshold}') if DEBUG else None
 for indx,step in enumerate(range(iteration_steps)):
-	print(f'Iteration step: {step+1}/{iteration_steps}') if DEBUG and step % 500 == 0 else None
 	grid_old 				= grid_coordinates.copy()
 	V_old 					= grid_old[:, :, 2]
 	V_inside 				= V_old[grid_old[:, :, 3] < R]
