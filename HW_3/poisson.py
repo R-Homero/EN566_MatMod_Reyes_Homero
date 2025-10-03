@@ -44,6 +44,7 @@ for i, x in enumerate(points_per_axis):
 		else:
 			V_value = 0.0
 		grid_coordinates[i, j] = (x, y, V_value, distance_to_center)
+print(f'Grid initialized with shape:  {grid_coordinates.shape}') if DEBUG else None
 #? Figure to visualize coordinates 
 plt.figure(1)
 # plt.plot(q_plus_coordinates[0],q_plus_coordinates[1],'bo',markersize=3)
