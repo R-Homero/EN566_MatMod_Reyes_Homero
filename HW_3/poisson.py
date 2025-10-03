@@ -37,14 +37,14 @@ print(f'Grid points per axis:          {len(points_per_axis)}') if DEBUG else No
 
 for i, x in enumerate(points_per_axis):
 	for j, y in enumerate(points_per_axis):
-		distance_to_center 	= np.sqrt((x - center_coordinates[0])**2 + (y - center_coordinates[1])**2)
+		distance_to_center 		= np.sqrt((x - center_coordinates[0])**2 + (y - center_coordinates[1])**2)
 		if (x,y) == (q_plus_coordinates[0], q_plus_coordinates[1]):
-			V_value = Q_over_epsilon_0 / epsilon_0
-		elif (x,y) == (q_minus_coordinates[0], q_minus_coordinates[1]):
-			V_value = -Q_over_epsilon_0 / epsilon_0
+			V_value 			= Q_over_epsilon_0 / epsilon_0
+		elif (x,y) 	== (q_minus_coordinates[0], q_minus_coordinates[1]):
+			V_value 			= -Q_over_epsilon_0 / epsilon_0
 		else:
-			V_value = 0.0
-		grid_coordinates[i, j] = (x, y, V_value, distance_to_center)
+			V_value 			= 0.0
+		grid_coordinates[i, j] 	= (x, y, V_value, distance_to_center)
 print(f'Grid initialized with shape:  {grid_coordinates.shape}') if DEBUG else None
 if DEBUG:
 	#? Figure to visualize initial coordinates 
@@ -52,7 +52,7 @@ if DEBUG:
 	plt.plot(q_plus_coordinates[0],q_plus_coordinates[1],'b',markersize=3,marker='o')
 	plt.plot(q_minus_coordinates[0],q_minus_coordinates[1],'r',markersize=3,marker='o')
 	fig = plt.gcf()
-	ax = fig.gca()
+	ax 	= fig.gca()
 	plt.scatter(grid_coordinates[:,:,0], grid_coordinates[:,:,1], c=grid_coordinates[:,:,2], cmap='viridis', s=3)
 	plt.xlim(-R*1.5, R*1.5)
 	plt.ylim(-R*1.5, R*1.5)
@@ -78,10 +78,10 @@ for indx,step in enumerate(range(iteration_steps)):
 			if distance_to_center >= R:
 				V_ij_plus_1 = 0.0
 			#. +q charge
-			elif (x,y) == (q_minus_coordinates[0], q_minus_coordinates[1]):
+			elif (x,y) 		== (q_minus_coordinates[0], q_minus_coordinates[1]):
 				V_ij_plus_1 = -1.0
 			#. -q charge 
-			elif (x,y) == (q_plus_coordinates[0], q_plus_coordinates[1]):
+			elif (x,y) 		== (q_plus_coordinates[0], q_plus_coordinates[1]):
 				V_ij_plus_1 = 1.0
 			else:
 				V_left   	= grid_coordinates[i-1, j, 2] 
@@ -93,12 +93,12 @@ for indx,step in enumerate(range(iteration_steps)):
 			grid_coordinates[i, j, 2] = V_ij_plus_1
 	#? Figure to visualize equipotential lines
 	if (step < 200 and step % 2 == 0) or (step > 200 and step % 50 == 0):
-		equipotentials 	= np.linspace(np.min(grid_coordinates[:, :, 2]), np.max(grid_coordinates[:, :, 2]), number_of_lines)
+		equipotentials 			= np.linspace(np.min(grid_coordinates[:, :, 2]), np.max(grid_coordinates[:, :, 2]), number_of_lines)
 		plt.figure(2)
 		plt.contour(grid_coordinates[:, :, 0], grid_coordinates[:, :, 1], grid_coordinates[:, :, 2],
-					levels = equipotentials,
-					cmap='winter',
-					linewidths=1.1)
+					levels 		= equipotentials,
+					cmap 		= 'winter',
+					linewidths 	= 1.1)
 		plt.scatter(grid_coordinates[:, :, 0], grid_coordinates[:, :, 1], color='grey', s=1,alpha=0.3)
 		plt.plot(q_minus_coordinates[0], q_minus_coordinates[1], 'ro', markersize=3, label='-q')
 		plt.plot(q_plus_coordinates[0], q_plus_coordinates[1], 'bo', markersize=3, label='+q')
