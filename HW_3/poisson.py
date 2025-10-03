@@ -88,14 +88,50 @@ for indx,step in enumerate(range(iteration_steps)):
 				V_down 		= grid_coordinates[i, j-1, 2] 
 				V_up		= grid_coordinates[i, j+1, 2]
 				V_ij_plus_1 = (V_up + V_down + V_left + V_right) / 4
-				print(f'Updating V at ({i},{j}): {V_ij:.4f} -> {V_ij_plus_1:.4f}') if DEBUG and step % 500 == 0 else None
+				# print(f'V_old @ ({i},{j}): {V_ij:.4f}, V_new: {V_ij_plus_1:.4f}') if DEBUG and step % 500 == 0 else None
 			grid_coordinates[i, j, 2] = V_ij_plus_1
+	#? Figure to visualize equipotential lines
+	if (step < 200 and step % 2 == 0) or (step > 200 and step % 50 == 0):
+		equipotentials 	= np.linspace(np.min(grid_coordinates[:, :, 2]), np.max(grid_coordinates[:, :, 2]), number_of_lines)
+		plt.figure(3)
+		plt.contour(grid_coordinates[:, :, 0], grid_coordinates[:, :, 1], grid_coordinates[:, :, 2],
+					levels = equipotentials,
+					cmap='winter',
+					linewidths=1.1)
+		plt.scatter(grid_coordinates[:, :, 0], grid_coordinates[:, :, 1], color='grey', s=1,alpha=0.3)
+		plt.plot(q_minus_coordinates[0], q_minus_coordinates[1], 'ro', markersize=3, label='-q')
+		plt.plot(q_plus_coordinates[0], q_plus_coordinates[1], 'bo', markersize=3, label='+q')
+		plt.title(f'Dipole equipotentials. Step {step+1}')
+		plt.tick_params(left=False, bottom=False, labelleft=False, labelbottom=False)
+		plt.xlim(-R*1.5, R*1.5)
+		plt.ylim(-R*1.5, R*1.5)
+		plt.savefig(f'Equipotential_Lines_{step+1}.pdf')
+		plt.cla()
+		plt.clf()
+		plt.close()
 	#. Check convergence
 	if step > 200:
 		Delta_V = np.max(np.abs(grid_coordinates[:, :, 2] - V_old))
 		if Delta_V < conv_threshold:
-			print(f'Converged after {step+1} steps with Delta_V: {Delta_V:.2e}') if DEBUG else None
+			print(f'Converged after:               {step+1} steps') if DEBUG else None
+			print(f'Delta_V after {step+1} steps:      {Delta_V:.2e}') if DEBUG else None
+			print(f'Convergence time:              {time.time() - start_jacobi_time:.2f} s') if DEBUG else None
 			break
+
+print(f'Equipotential lines plotted:   {number_of_lines}') if DEBUG else None
+print(f'\nCreating equipotential.gif') if DEBUG else None
+frame_time 		= 0.5  				#. seconds per frame
+frame_time_ms 	= frame_time * 100  #. seconds to milliseconds
+start_time_gif	= time.time()
+sorted_file 	= "printf '%s\n' Equipotential_Lines_*.pdf | sort -V > sorted_figures.txt"
+string_gif 		= f'magick -density 200 -delay {frame_time_ms} -loop 0 @sorted_figures.txt -colors 256 Equipotential.gif'
+print(f'Time per frame in GIF:         {frame_time} s') if DEBUG else None
+subprocess.run(sorted_file, shell=True)
+subprocess.run(string_gif, shell=True)
+print(f'GIF created in:                {time.time() - start_time_gif:.2f} s') if DEBUG else None
+print(f'Removing Equipotential_Lines_*.pdf and sorted_figures.txt') if DEBUG else None
+subprocess.run('rm *Equipotential_Lines_*.pdf sorted_figures.txt', shell=True)
+
 #? Figure to visualize coordinates 
 plt.figure(2)
 plt.plot(q_minus_coordinates[0],q_minus_coordinates[1],'ro',markersize=3)
