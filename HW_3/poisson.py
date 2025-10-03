@@ -13,11 +13,12 @@ charge_separation 	= 0.6
 R 					= 10
 iteration_steps 	= 10000
 conv_threshold 		= 1e-1
-delta_grid 			= 0.6
+delta_grid 			= 0.3
 epsilon_0 			= 8.854e-12
 Q_over_epsilon_0 	= 1.0 
 points_per_axis 	= np.arange(-R*1.5, R*1.5, delta_grid)
 
+# task: Fix grid_coordinates dimension
 grid_coordinates 	= np.zeros((len(points_per_axis), len(points_per_axis),4))
 center_coordinates 	= np.take(points_per_axis, points_per_axis.size // 2)
 index_right_to_center = np.argmin(np.abs(points_per_axis - (center_coordinates + charge_separation)))
@@ -27,10 +28,11 @@ q_plus_coordinates 	= [points_per_axis[index_right_to_center], center_coordinate
 q_plus_indices 		= np.argmin(np.abs(points_per_axis - q_plus_coordinates[0])), np.argmin(np.abs(points_per_axis - q_plus_coordinates[1]))
 q_minus_indices 	= np.argmin(np.abs(points_per_axis - q_minus_coordinates[0])), np.argmin(np.abs(points_per_axis - q_minus_coordinates[1]))
 
-print(f'Charge location')
+print(f'WARNING: This script requires ImageMagick to create the Equipotential.gif file.') if DEBUG else None
+print(f'\nCharge location')
 print(f'\t+q: {[f"{float(x):.2f}" for x in q_plus_coordinates]}') if DEBUG else None
 print(f'\t-q: {[f"{float(x):.2f}" for x in q_minus_coordinates]}') if DEBUG else None
-print(f'Grid points per axis: {len(points_per_axis)}') if DEBUG else None
+print(f'Grid points per axis:          {len(points_per_axis)}') if DEBUG else None
 
 for i, x in enumerate(points_per_axis):
 	for j, y in enumerate(points_per_axis):
