@@ -45,20 +45,20 @@ for i, x in enumerate(points_per_axis):
 			V_value = 0.0
 		grid_coordinates[i, j] = (x, y, V_value, distance_to_center)
 print(f'Grid initialized with shape:  {grid_coordinates.shape}') if DEBUG else None
-#? Figure to visualize coordinates 
-plt.figure(1)
-# plt.plot(q_plus_coordinates[0],q_plus_coordinates[1],'bo',markersize=3)
-# plt.plot(q_minus_coordinates[0],q_minus_coordinates[1],'ro',markersize=3)
-fig = plt.gcf()
-ax = fig.gca()
-# ax.add_patch(plt.Circle((0,0), R, color='r', fill=False, lw=2))
-plt.scatter(grid_coordinates[:,:,0], grid_coordinates[:,:,1], c=grid_coordinates[:,:,2], cmap='viridis', s=3)
-plt.xlim(-R*1.5, R*1.5)
-plt.ylim(-R*1.5, R*1.5)
-plt.savefig('Grid_Coordinates.pdf')
-plt.cla()
-plt.clf()
-plt.close()
+if DEBUG:
+	#? Figure to visualize initial coordinates 
+	plt.figure(1)
+	plt.plot(q_plus_coordinates[0],q_plus_coordinates[1],'b',markersize=3)
+	plt.plot(q_minus_coordinates[0],q_minus_coordinates[1],'r',markersize=3)
+	fig = plt.gcf()
+	ax = fig.gca()
+	plt.scatter(grid_coordinates[:,:,0], grid_coordinates[:,:,1], c=grid_coordinates[:,:,2], cmap='viridis', s=3)
+	plt.xlim(-R*1.5, R*1.5)
+	plt.ylim(-R*1.5, R*1.5)
+	plt.savefig('Grid_Coordinates.pdf')
+	plt.cla()
+	plt.clf()
+	plt.close()
 
 number_of_lines = 20
 start_jacobi_time = time.time()
