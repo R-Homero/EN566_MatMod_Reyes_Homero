@@ -15,10 +15,10 @@ args = argparser.parse_args()
 #* Constants ------ 
 DEBUG 				= True
 PART				= args.part
-generate 		= 1000
-distribution 	= []
-bins 			= [20,50,100]
-sigma 			= 1.0
+generate 			= 1000
+distribution 		= []
+bins 				= [20,50,100]
+sigma 				= 1.0
 random.seed(time.time())
 
 if PART == '1':
