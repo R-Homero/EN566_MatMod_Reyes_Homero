@@ -20,7 +20,7 @@ distribution 		= []
 bins 				= [20,50,100]
 sigma 				= 1.0
 random.seed(time.time())
-
+#* Distribution ------ 
 if PART == '1':
 	print('Uniform distribution') if DEBUG else None
 	max 			= 2.2
@@ -40,7 +40,7 @@ if PART == '2':
 		if not np.isnan(inverse_transform):
 			distribution.append(inverse_transform)
 	print(f'End of loop. Generated {len(distribution)} random numbers.') if DEBUG else None
-#* Distribution plot ------
+#* Plot ------
 tick_positions 		= np.arange(0, max, tick_separation)
 plt.figure(1).set_figwidth(5.5)
 for indx,bin_n in enumerate(bins):
