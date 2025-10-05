@@ -11,6 +11,7 @@ DEBUG 				= True
 generate 		= 1000
 distribution 	= []
 bins 			= [20,50,100]
+random.seed(1005)
 for i in range(generate):
 	r_i = random.random()
 	distribution.append(r_i)
