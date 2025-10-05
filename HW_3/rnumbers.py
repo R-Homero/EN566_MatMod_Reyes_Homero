@@ -5,13 +5,14 @@
 from 	matplotlib import pyplot 	as plt 
 import 	numpy 						as np
 import 	random
+import 	time
 
 DEBUG 				= True
 
 generate 		= 1000
 distribution 	= []
 bins 			= [20,50,100]
-random.seed(1005)
+random.seed(time.time())
 for i in range(generate):
 	r_i = random.random()
 	distribution.append(r_i)
