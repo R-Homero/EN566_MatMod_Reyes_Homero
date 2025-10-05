@@ -39,3 +39,24 @@ for step_i in range(steps):
 			position_i[1] += 1
 		final_positions[step_i] = position_i
 	print(f' Step {step_i}: {position_i}') if DEBUG else None
+#* Plot ------
+max_x, max_y 	= np.max(final_positions, axis=0)
+min_x, min_y 	= np.min(final_positions, axis=0)
+select_x_lims 	= max(abs(max_x), abs(min_x)) + 1
+select_y_lims 	= max(abs(max_y), abs(min_y)) + 1
+plt.figure(1).set_figwidth(5)
+plt.plot(final_positions[:,0], final_positions[:,1], marker='o', 
+		markersize=6, fillstyle='none', linestyle='-', linewidth=1)
+plt.title('2D Random Walk')
+plt.xlabel('X')
+plt.ylabel('Y')
+plt.axhline(0, color='black',linewidth=0.5, ls='--')
+plt.axvline(0, color='black',linewidth=0.5, ls='--')
+plt.xlim(-select_x_lims, select_x_lims)
+plt.ylim(-select_y_lims, select_y_lims)
+# plt.axis('equal')
+plt.tight_layout()
+plt.savefig('Random_Walk.pdf')
+plt.cla()
+plt.clf()
+plt.close()
