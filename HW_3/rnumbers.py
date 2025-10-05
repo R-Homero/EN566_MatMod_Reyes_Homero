@@ -23,11 +23,13 @@ if PART == '1':
 
 if PART == '2':
 	print('Gaussian distribution') if DEBUG else None
-	for i in range(generate):
+	while len(distribution) < generate:
 		r_i = random.random()
 		inverse_transform = (-2.0 * sigma**2 * np.log(r_i * sigma * np.sqrt(2.0 * np.pi)))**0.5
-		print(f'r_i: {r_i:.3f} -> inverse_transform: {inverse_transform:.3f}') if DEBUG else None
-		distribution.append(inverse_transform)
+		# print(f'r_i: {r_i:.3f} -> inverse_transform: {inverse_transform:.3f}') if DEBUG else None
+		if not np.isnan(inverse_transform):
+			distribution.append(inverse_transform)
+	print(f'End of loop. Generated {len(distribution)} random numbers.') if DEBUG else None
 #* Distribution plot ------
 
 plt.figure(1).set_figwidth(5)
