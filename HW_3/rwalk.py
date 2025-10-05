@@ -49,7 +49,7 @@ min_x, min_y 	= np.min(final_positions, axis=0)
 select_x_lims 	= max(abs(max_x), abs(min_x)) + 1
 select_y_lims 	= max(abs(max_y), abs(min_y)) + 1
 plt.figure(1).set_figwidth(5)
-plt.plot(final_positions[:,0], final_positions[:,1], marker='o', 
+plt.plot(final_positions[:,0], final_positions[:,1], marker='p', 
 		markersize=6, fillstyle='none', linestyle='-', linewidth=1)
 plt.title('2D Random Walk')
 plt.xlabel('X')
