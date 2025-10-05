@@ -31,16 +31,33 @@ if PART == '2':
 			distribution.append(inverse_transform)
 	print(f'End of loop. Generated {len(distribution)} random numbers.') if DEBUG else None
 #* Distribution plot ------
-
-plt.figure(1).set_figwidth(5)
+tick_positions = np.arange(0, 1.2, 0.2)
+plt.figure(1).set_figwidth(5.5)
 for indx,bin_n in enumerate(bins):
-	plt.hist(distribution, bins=bin_n, alpha=1, label=bin_n,zorder=indx)
-plt.title(f'Probability Distribution. {generate} random numbers')
-# plt.xlim(0,1)
-plt.xlabel('Value')
-plt.ylabel('Counts')
-plt.legend(title='# of Bins')
+	plt.subplot(1,3,indx+1)
+	plt.hist(distribution, bins=bin_n, alpha=0.8, label=bin_n,zorder=indx, color='C'+str(indx), density=True)
+	#. Gaussian
+	mu 			= 1
+	variance 	= 1
+	sigma 		= np.sqrt(variance)
+	x 			= np.linspace(mu - 5*sigma, mu + 5*sigma, 100)
+	p 			= (1 / (sigma * np.sqrt(2 * np.pi))) * np.exp(-0.5 * ((x - mu) / sigma) ** 2)
+	plt.plot(x, p, color='k', linewidth=2, label='Gaussian Fit')
+	if indx == 0:
+		plt.ylabel('P(x)', fontsize=14)
+		plt.yticks(tick_positions,fontsize=10)
+	else:
+		plt.ylabel('')
+		plt.yticks(tick_positions, labels=[])
+	plt.xlim(0, 5)
+	plt.xlabel('Value', fontsize=14)
+	plt.xticks(fontsize=10)
+	plt.tick_params(axis='both', direction='inout', length=6, right=True)
+	plt.ylim(0, 1)
+	plt.title(f'{bin_n} Bins')
+plt.suptitle(f'Probability Distribution of {generate} random numbers', fontsize=14)
 plt.savefig('Random_Number_Distribution.pdf')
+plt.tight_layout()
 plt.cla()
 plt.clf()
 plt.close()
