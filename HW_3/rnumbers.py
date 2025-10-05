@@ -36,13 +36,15 @@ plt.figure(1).set_figwidth(5.5)
 for indx,bin_n in enumerate(bins):
 	plt.subplot(1,3,indx+1)
 	plt.hist(distribution, bins=bin_n, alpha=0.8, label=bin_n,zorder=indx, color='C'+str(indx), density=True)
-	#. Gaussian
-	mu 			= 1
-	variance 	= 1
-	sigma 		= np.sqrt(variance)
-	x 			= np.linspace(mu - 5*sigma, mu + 5*sigma, 100)
-	p 			= (1 / (sigma * np.sqrt(2 * np.pi))) * np.exp(-0.5 * ((x - mu) / sigma) ** 2)
-	plt.plot(x, p, color='k', linewidth=2, label='Gaussian Fit')
+	#. Gaussian ...................................
+	if PART == '2':
+		mu 			= 1
+		variance 	= 1
+		sigma 		= np.sqrt(variance)
+		x 			= np.linspace(mu - 5*sigma, mu + 5*sigma, 100)
+		p 			= (1 / (sigma * np.sqrt(2 * np.pi))) * np.exp(-0.5 * ((x - mu) / sigma) ** 2)
+		plt.plot(x, p, color='k', linewidth=2, label='Gaussian Fit')
+	# ............................................
 	if indx == 0:
 		plt.ylabel('P(x)', fontsize=14)
 		plt.yticks(tick_positions,fontsize=10)
