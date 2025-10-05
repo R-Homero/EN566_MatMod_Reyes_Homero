@@ -6,9 +6,15 @@ from 	matplotlib import pyplot 	as plt
 import 	numpy 						as np
 import 	random
 import 	time
+import 	argparse
 
+#* Parameters ------
+argparser = argparse.ArgumentParser(description='Random Number Generator')
+argparser.add_argument('--part', type=str, default='1')
+args = argparser.parse_args()
+#* Constants ------ 
 DEBUG 				= True
-PART				= 1
+PART				= args.part
 generate 		= 1000
 distribution 	= []
 bins 			= [20,50,100]
