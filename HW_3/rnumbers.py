@@ -23,21 +23,25 @@ random.seed(time.time())
 
 if PART == '1':
 	print('Uniform distribution') if DEBUG else None
+	max 			= 2.2
+	tick_separation = 0.4
 	for i in range(generate):
-		r_i = random.random()
+		r_i 		= random.random()
 		distribution.append(r_i)
 
 if PART == '2':
 	print('Gaussian distribution') if DEBUG else None
+	max 			= 1.2
+	tick_separation = 0.2
 	while len(distribution) < generate:
-		r_i = random.random()
+		r_i 		= random.random()
 		inverse_transform = (-2.0 * sigma**2 * np.log(r_i * sigma * np.sqrt(2.0 * np.pi)))**0.5
 		# print(f'r_i: {r_i:.3f} -> inverse_transform: {inverse_transform:.3f}') if DEBUG else None
 		if not np.isnan(inverse_transform):
 			distribution.append(inverse_transform)
 	print(f'End of loop. Generated {len(distribution)} random numbers.') if DEBUG else None
 #* Distribution plot ------
-tick_positions = np.arange(0, 1.2, 0.2)
+tick_positions 		= np.arange(0, max, tick_separation)
 plt.figure(1).set_figwidth(5.5)
 for indx,bin_n in enumerate(bins):
 	plt.subplot(1,3,indx+1)
@@ -50,18 +54,20 @@ for indx,bin_n in enumerate(bins):
 		x 			= np.linspace(mu - 5*sigma, mu + 5*sigma, 100)
 		p 			= (1 / (sigma * np.sqrt(2 * np.pi))) * np.exp(-0.5 * ((x - mu) / sigma) ** 2)
 		plt.plot(x, p, color='k', linewidth=2, label='Gaussian Fit')
+		plt.xlim(0, 5)
 	# ............................................
+	elif PART == '1':
+		plt.xlim(0, 1)
 	if indx == 0:
 		plt.ylabel('P(x)', fontsize=14)
 		plt.yticks(tick_positions,fontsize=10)
 	else:
 		plt.ylabel('')
 		plt.yticks(tick_positions, labels=[])
-	plt.xlim(0, 5)
 	plt.xlabel('Value', fontsize=14)
 	plt.xticks(fontsize=10)
 	plt.tick_params(axis='both', direction='inout', length=6, right=True)
-	plt.ylim(0, 1)
+	plt.ylim(0, tick_positions[-1])
 	plt.title(f'{bin_n} Bins')
 plt.suptitle(f'Probability Distribution of {generate} random numbers', fontsize=14)
 plt.savefig('Random_Number_Distribution.pdf')
