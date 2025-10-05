@@ -7,6 +7,7 @@ import 	numpy 						as np
 import 	random
 import 	time
 import 	argparse
+import 	subprocess
 
 #* Parameters ------
 argparser 			= argparse.ArgumentParser(description='Random Walk Simulation')
@@ -14,10 +15,13 @@ argparser.add_argument('--part', type=str, default='1')
 args 				= argparser.parse_args()
 #* Constants ------
 random.seed(time.time())
-DEBUG 				= True
+DEBUG 				= False
+GIF_FIG				= True
 PART				= args.part
 steps 				= int(1e2)
 final_positions 	= np.zeros((steps, 2))
+print(f'Debug mode:                    {DEBUG}')
+print(f'GIF figure generation:         {GIF_FIG}')
 #* Random Walk ------
 for step_i in range(steps):
 	if step_i == 0:
@@ -59,3 +63,35 @@ plt.savefig('Random_Walk.pdf')
 plt.cla()
 plt.clf()
 plt.close()
+if GIF_FIG:
+	for step_i in range(steps):
+		plt.figure(2).set_figwidth(5)
+		plt.plot(final_positions[:step_i+1,0], final_positions[:step_i+1,1], marker='p', 
+				markersize=7, fillstyle='none', linestyle='-', linewidth=1)
+		plt.title(f'2D Random Walk - Step {step_i}')
+		plt.xlabel('X')
+		plt.ylabel('Y')
+		plt.axhline(0, color='black',linewidth=0.5, ls='--')
+		plt.axvline(0, color='black',linewidth=0.5, ls='--')
+		plt.xlim(-select_x_lims, select_x_lims)
+		plt.ylim(-select_y_lims, select_y_lims)
+		plt.tight_layout()
+		plt.savefig(f'RW_Step_{step_i:03d}.pdf')
+		plt.cla()
+		plt.clf()
+		plt.close()
+
+	print(f'\nCreating rwalk.gif') 
+	frame_time 		= 0.5  				#. seconds per frame
+	frame_time_ms 	= frame_time * 100  #. seconds to milliseconds
+	gif_name 		= 'rwalk'
+	start_time_gif	= time.time()
+	sorted_file 	= "printf '%s\n' RW_Step_*.pdf | sort -V > sorted_figures.txt"
+	string_gif 		= f'magick -density 200 -delay {frame_time_ms} -loop 0 @sorted_figures.txt -colors 256 {gif_name}.gif'
+	print(f'Time per frame in GIF:         {frame_time} s')
+	subprocess.run(sorted_file, shell=True)
+	subprocess.run(string_gif, shell=True)
+	print(f'GIF created in:                {time.time() - start_time_gif:.2f} s')
+	print(f'Removing RW_Step_*.pdf and sorted_figures.txt')
+	subprocess.run('rm *RW_Step_*.pdf sorted_figures.txt', shell=True)
+
