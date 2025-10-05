@@ -9,9 +9,9 @@ import 	time
 import 	argparse
 
 #* Parameters ------
-argparser = argparse.ArgumentParser(description='Random Number Generator')
+argparser 			= argparse.ArgumentParser(description='Random Number Generator')
 argparser.add_argument('--part', type=str, default='1')
-args = argparser.parse_args()
+args 				= argparser.parse_args()
 #* Constants ------ 
 DEBUG 				= True
 PART				= args.part
