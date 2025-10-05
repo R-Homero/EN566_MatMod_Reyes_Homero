@@ -15,7 +15,7 @@ args 				= argparser.parse_args()
 #* Constants ------ 
 DEBUG 				= True
 PART				= args.part
-generate 			= 1000
+generate 			= int(1e3)
 distribution 		= []
 bins 				= [20,50,100]
 sigma 				= 1.0
@@ -70,7 +70,7 @@ for indx,bin_n in enumerate(bins):
 	plt.ylim(0, tick_positions[-1])
 	plt.title(f'{bin_n} Bins')
 plt.suptitle(f'Probability Distribution of {generate} random numbers', fontsize=14)
-plt.savefig('Random_Number_Distribution.pdf')
+plt.savefig(f'Random_Number_Distribution_{generate}.pdf')
 plt.tight_layout()
 plt.cla()
 plt.clf()
