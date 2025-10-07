@@ -21,7 +21,7 @@ PART				= args.part
 steps 				= int(1e2)
 total_walks 		= 1e4
 final_positions 	= np.zeros((steps, 2))
-x_squared 			= np.zeros((steps))
+x_squared 			= np.zeros((steps,2))
 print(f'Debug mode:                    {DEBUG}')
 print(f'GIF figure generation:         {GIF_FIG}')
 #* Random Walk ------
@@ -45,7 +45,7 @@ for step_i in range(steps):
 			print(f'Jump: + y') if DEBUG else None
 			position_i[1] += 1
 		final_positions[step_i] = position_i
-		x_squared[step_i] = position_i[0]**2 + position_i[1]**2
+		x_squared[step_i] = [position_i[0]**2,position_i[1]**2]
 	print(f' Step {step_i}: {position_i}') if DEBUG else None
 x_squared_normalized = x_squared / steps
 #* Plot ------
@@ -70,7 +70,10 @@ plt.clf()
 plt.close()
 #* Plot <x^2> vs. steps ------
 plt.figure(2).set_figwidth(5)
-plt.plot(range(steps), x_squared_normalized, marker='^', markersize=5, fillstyle='none', linestyle='dotted', linewidth=1)
+plt.plot(range(steps), x_squared_normalized[:,0], marker='^', markersize=5, fillstyle='none', linestyle='dotted', linewidth=1, label=r'$\langle x^2 \rangle$')
+plt.plot(range(steps), x_squared_normalized[:,1], marker='s', markersize=5, fillstyle='none', linestyle='dotted', linewidth=1, label=r'$\langle y^2 \rangle$')
+plt.plot(range(steps), x_squared_normalized[:,0] + x_squared_normalized[:,1], marker='o', markersize=5, fillstyle='none', linestyle='dotted', linewidth=1, label=r'$\langle x^2 + y^2 \rangle$')
+plt.legend(edgecolor='black', fontsize=10,fancybox=True)
 plt.title(r'$\langle x^2 \rangle$ vs. Steps')
 plt.xlabel('Time [step]')
 plt.ylabel(r'$\langle x^2 \rangle$')
