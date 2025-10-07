@@ -20,33 +20,34 @@ GIF_FIG				= False
 PART				= args.part
 steps 				= int(1e2)
 total_walks 		= 1e4
-final_positions 	= np.zeros((steps, 2))
-x_squared 			= np.zeros((steps,2))
+final_positions 	= np.zeros((int(total_walks), steps, 2))
+x_squared 			= np.zeros((int(total_walks), steps, 2))
 print(f'Debug mode:                    {DEBUG}')
 print(f'GIF figure generation:         {GIF_FIG}')
 #* Random Walk ------
-for step_i in range(steps):
-	if step_i == 0:
-		position_i = [0,0]
-		final_positions[step_i] = position_i
-		x_squared[step_i] = position_i[0]**2
-	else:
-		rand_direction = random.random()
-		if rand_direction < 0.25:
-			print(f'Jump: - x') if DEBUG else None
-			position_i[0] -= 1
-		elif 0.25 <= rand_direction < 0.5:
-			print(f'Jump: + x') if DEBUG else None
-			position_i[0] += 1
-		elif 0.5 <= rand_direction < 0.75:
-			print(f'Jump: - y') if DEBUG else None
-			position_i[1] -= 1
+for walk_i in range(int(total_walks)):
+	for step_i in range(steps):
+		if step_i == 0:
+			position_i = [0,0]
+			final_positions[step_i] = position_i
+			x_squared[step_i] = position_i[0]**2
 		else:
-			print(f'Jump: + y') if DEBUG else None
-			position_i[1] += 1
-		final_positions[step_i] = position_i
-		x_squared[step_i] = [position_i[0]**2,position_i[1]**2]
-	print(f' Step {step_i}: {position_i}') if DEBUG else None
+			rand_direction = random.random()
+			if rand_direction < 0.25:
+				print(f'Jump: - x') if DEBUG else None
+				position_i[0] -= 1
+			elif 0.25 <= rand_direction < 0.5:
+				print(f'Jump: + x') if DEBUG else None
+				position_i[0] += 1
+			elif 0.5 <= rand_direction < 0.75:
+				print(f'Jump: - y') if DEBUG else None
+				position_i[1] -= 1
+			else:
+				print(f'Jump: + y') if DEBUG else None
+				position_i[1] += 1
+			final_positions[walk_i, step_i] = position_i
+			x_squared[walk_i, step_i] = [position_i[0]**2, position_i[1]**2]
+		print(f' Step {step_i}: {position_i}') if DEBUG else None
 x_squared_normalized = x_squared / steps
 #* Plot ------
 max_x, max_y 	= np.max(final_positions, axis=0)
