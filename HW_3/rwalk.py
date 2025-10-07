@@ -79,6 +79,17 @@ plt.savefig('x_squared_vs_steps.pdf')
 plt.cla()
 plt.clf()
 plt.close()
+#* Plot <x> vs. steps ------
+plt.figure(3).set_figwidth(5)
+plt.plot(range(steps), np.sqrt(final_positions[:,0]**2 + final_positions[:,1]**2), marker='o', markersize=5, fillstyle='none', linestyle='dotted', linewidth=1,label=r'$\sqrt{x^2 + y^2}$')
+plt.plot(range(steps), final_positions[:,0], marker='o', markersize=5, fillstyle='none', linestyle='dotted', linewidth=1,label=r'$x$')
+plt.plot(range(steps), final_positions[:,1], marker='o', markersize=5, fillstyle='none', linestyle='dotted', linewidth=1,label=r'$y$')
+plt.legend(edgecolor='black', fontsize=10,fancybox=True)
+plt.title(r'$\langle x\rangle$ vs. Steps')
+plt.xlabel('Time [step]')
+plt.ylabel(r'$\langle x\rangle$')
+plt.tight_layout()
+plt.savefig('x_vs_steps.pdf') 
 if GIF_FIG:
 	for step_i in range(steps):
 		plt.figure(2).set_figwidth(5)
