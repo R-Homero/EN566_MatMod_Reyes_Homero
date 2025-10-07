@@ -68,6 +68,17 @@ plt.savefig('Random_Walk.pdf')
 plt.cla()
 plt.clf()
 plt.close()
+#* Plot <x^2> vs. steps ------
+plt.figure(2).set_figwidth(5)
+plt.plot(range(steps), x_squared_normalized, marker='^', markersize=5, fillstyle='none', linestyle='dotted', linewidth=1)
+plt.title(r'$\langle x^2 \rangle$ vs. Steps')
+plt.xlabel('Time [step]')
+plt.ylabel(r'$\langle x^2 \rangle$')
+plt.tight_layout()
+plt.savefig('x_squared_vs_steps.pdf')
+plt.cla()
+plt.clf()
+plt.close()
 if GIF_FIG:
 	for step_i in range(steps):
 		plt.figure(2).set_figwidth(5)
