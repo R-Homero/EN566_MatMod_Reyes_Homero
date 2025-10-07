@@ -17,6 +17,7 @@ args 				= argparser.parse_args()
 random.seed(time.time())
 DEBUG 				= False
 GIF_FIG				= False
+WALK_FIG			= False
 PART				= args.part
 steps 				= int(1e2)
 total_walks 		= 1e4
@@ -50,25 +51,29 @@ for walk_i in range(int(total_walks)):
 		print(f' Step {step_i}: {position_i}') if DEBUG else None
 x_squared_normalized = x_squared / steps
 #* Plot ------
-max_x, max_y 	= np.max(final_positions, axis=0)
-min_x, min_y 	= np.min(final_positions, axis=0)
-select_x_lims 	= max(abs(max_x), abs(min_x)) + 1
-select_y_lims 	= max(abs(max_y), abs(min_y)) + 1
-plt.figure(1).set_figwidth(5)
-plt.plot(final_positions[:,0], final_positions[:,1], marker='p', 
-		markersize=6, fillstyle='none', linestyle='-', linewidth=1)
-plt.title('2D Random Walk')
-plt.xlabel('X')
-plt.ylabel('Y')
-plt.axhline(0, color='black',linewidth=0.5, ls='--')
-plt.axvline(0, color='black',linewidth=0.5, ls='--')
-plt.xlim(-select_x_lims, select_x_lims)
-plt.ylim(-select_y_lims, select_y_lims)
-plt.tight_layout()
-plt.savefig('Random_Walk.pdf')
-plt.cla()
-plt.clf()
-plt.close()
+if WALK_FIG:
+	#? Select one of the random walks and plot trajectory
+	walk_number 				= random.randint(0, int(total_walks)-1) 
+	final_positions_selected 	= final_positions[walk_number]
+	max_x, max_y 				= np.max(final_positions_selected, axis=0)
+	min_x, min_y 				= np.min(final_positions_selected, axis=0)
+	select_x_lims 				= max(abs(max_x), abs(min_x)) + 1
+	select_y_lims 				= max(abs(max_y), abs(min_y)) + 1
+	plt.figure(1).set_figwidth(5)
+	plt.plot(final_positions_selected[:,0], final_positions_selected[:,1], marker='p', 
+			markersize=6, fillstyle='none', linestyle='-', linewidth=1)
+	plt.title('2D Random Walk')
+	plt.xlabel('X')
+	plt.ylabel('Y')
+	plt.axhline(0, color='black',linewidth=0.5, ls='--')
+	plt.axvline(0, color='black',linewidth=0.5, ls='--')
+	plt.xlim(-select_x_lims, select_x_lims)
+	plt.ylim(-select_y_lims, select_y_lims)
+	plt.tight_layout()
+	plt.savefig('Random_Walk.pdf')
+	plt.cla()
+	plt.clf()
+	plt.close()
 #* Plot <x^2> vs. steps ------
 plt.figure(2).set_figwidth(5)
 plt.plot(range(steps), x_squared_normalized[:,0], marker='^', markersize=5, fillstyle='none', linestyle='dotted', linewidth=1, label=r'$\langle x^2 \rangle$')
