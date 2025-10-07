@@ -45,7 +45,7 @@ for step_i in range(steps):
 			print(f'Jump: + y') if DEBUG else None
 			position_i[1] += 1
 		final_positions[step_i] = position_i
-		x_squared[step_i] = position_i[0]**2
+		x_squared[step_i] = position_i[0]**2 + position_i[1]**2
 	print(f' Step {step_i}: {position_i}') if DEBUG else None
 x_squared_normalized = x_squared / steps
 #* Plot ------
