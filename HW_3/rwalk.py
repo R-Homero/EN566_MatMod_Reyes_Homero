@@ -49,7 +49,6 @@ for walk_i in range(int(total_walks)):
 			final_positions[walk_i, step_i] = position_i
 			x_squared[walk_i, step_i] = [position_i[0]**2, position_i[1]**2]
 		print(f' Step {step_i}: {position_i}') if DEBUG else None
-x_squared_normalized = x_squared / steps
 #* Plot ------
 walk_number 				= random.randint(0, int(total_walks)-1) 
 final_positions_selected 	= final_positions[walk_number]
@@ -75,28 +74,72 @@ if WALK_FIG:
 	plt.clf()
 	plt.close()
 #* Plot <x^2> vs. steps ------
-plt.figure(2).set_figwidth(5)
-plt.plot(range(steps), x_squared_normalized[:,0], marker='^', markersize=5, fillstyle='none', linestyle='dotted', linewidth=1, label=r'$\langle x^2 \rangle$')
-plt.plot(range(steps), x_squared_normalized[:,1], marker='s', markersize=5, fillstyle='none', linestyle='dotted', linewidth=1, label=r'$\langle y^2 \rangle$')
-plt.plot(range(steps), x_squared_normalized[:,0] + x_squared_normalized[:,1], marker='o', markersize=5, fillstyle='none', linestyle='dotted', linewidth=1, label=r'$\langle x^2 + y^2 \rangle$')
-plt.legend(edgecolor='black', fontsize=10,fancybox=True)
-plt.title(r'$\langle x^2 \rangle$ vs. Steps')
-plt.xlabel('Time [step]')
+x_squared_normalized = x_squared / steps
+x_squared_average_list = []
+y_squared_average_list = []
+r_squared_average_list = []
+plt.figure(2, figsize=(5,6))
+for column_i in range(x_squared_normalized.shape[1]):
+	x_squared_average, y_squared_average = np.mean(x_squared_normalized[:,column_i], axis=0)
+	r_squared_average = np.mean(x_squared_normalized[:,0] + x_squared_normalized[:,1])
+	r_squared_average = np.mean(x_squared_normalized[:,column_i][:,0] + x_squared_normalized[:,column_i][:,1])
+	x_squared_average_list.append(x_squared_average)
+	y_squared_average_list.append(y_squared_average)
+	r_squared_average_list.append(r_squared_average)
+print(np.array(x_squared_average_list).shape)
+#. .................................
+plt.subplot(3,1,1)
+plt.plot(range(steps), x_squared_average_list, marker='^', markersize=5, fillstyle='none', linestyle='dotted', linewidth=1, label=r'$\langle x^2 \rangle$',color='C0')
+plt.xlim(0,steps)
+plt.xticks([i for i in np.arange(0,steps+20,20)], labels=[])
 plt.ylabel(r'$\langle x^2 \rangle$')
+plt.tick_params(axis='both', direction='inout', length=6, right=True,top=True)
+#. .................................
+plt.subplot(3,1,2)
+plt.plot(range(steps), y_squared_average_list, marker='s', markersize=5, fillstyle='none', linestyle='dotted', linewidth=1, label=r'$\langle y^2 \rangle$',color='C1')
+plt.ylabel(r'$\langle y^2 \rangle$')
+plt.xlim(0,steps)
+plt.xticks([i for i in np.arange(0,steps+20,20)], labels=[])
+plt.xticks(fontsize=10)
+plt.tick_params(axis='both', direction='inout', length=6, right=True,top=True)
+#. .................................
+plt.subplot(3,1,3)
+plt.plot(range(steps), r_squared_average_list, marker='o', markersize=5, fillstyle='none', linestyle='dotted', linewidth=1, label=r'$\langle x^2 + y^2 \rangle$',color='C2')
+plt.ylabel(r'$\langle r^2 \rangle$')
+plt.xlabel('Time [step]', fontsize=14)
+plt.xticks(fontsize=10)
+plt.tick_params(axis='both', direction='inout', length=6, right=True,top=True)
+#. .................................
+# plt.legend(edgecolor='black', fontsize=10,fancybox=True)
+plt.suptitle(r'$\langle x^2 \rangle$ vs. Steps')
+# plt.xlabel('Time [step]')
+# plt.ylabel(r'$\langle x^2 \rangle$')
 plt.tight_layout()
 plt.savefig('x_squared_vs_steps.pdf')
 plt.cla()
 plt.clf()
 plt.close()
 #* Plot <x> vs. steps ------
+f_avg_x = []
+f_avg_y = []
+r_avg 	= []
 plt.figure(3).set_figwidth(5)
-plt.plot(range(steps), np.sqrt(final_positions[:,0]**2 + final_positions[:,1]**2), marker='o', markersize=5, fillstyle='none', linestyle='dotted', linewidth=1,label=r'$\sqrt{x^2 + y^2}$')
-plt.plot(range(steps), final_positions[:,0], marker='o', markersize=5, fillstyle='none', linestyle='dotted', linewidth=1,label=r'$x$')
-plt.plot(range(steps), final_positions[:,1], marker='o', markersize=5, fillstyle='none', linestyle='dotted', linewidth=1,label=r'$y$')
+for column_i in range(final_positions.shape[1]):
+	final_positions_average_x, final_positions_average_y = np.mean(final_positions[:,column_i], axis=0)
+	r_average 	= np.mean(np.sqrt(final_positions_average_x**2 + final_positions_average_y**2))
+	f_avg_x.append(final_positions_average_x)
+	f_avg_y.append(final_positions_average_y)
+	r_avg.append(r_average)
+#. .................................
+plt.plot(range(steps), f_avg_x, marker='^', markersize=5, fillstyle='none', linestyle='dotted', linewidth=1,label=r'$\langle x \rangle$',color='C0')
+plt.plot(range(steps), f_avg_y, marker='s', markersize=5, fillstyle='none', linestyle='dotted', linewidth=1,label=r'$\langle y \rangle$',color='C1')
+plt.plot(range(steps), r_avg, marker='o', markersize=5, fillstyle='none', linestyle='dotted', linewidth=1,label=r'$\langle r \rangle$',color='C2')
+plt.xlabel('Time [step]', fontsize=14)
+plt.ylabel(r'Average displacement', fontsize=14)
+plt.xlim(0,steps)
+plt.tick_params(axis='both', direction='inout', length=6, right=True,top=False,labelsize=10)
 plt.legend(edgecolor='black', fontsize=10,fancybox=True)
-plt.title(r'$\langle x\rangle$ vs. Steps')
-plt.xlabel('Time [step]')
-plt.ylabel(r'$\langle x\rangle$')
+plt.title(r'Displacement per time')
 plt.tight_layout()
 plt.savefig('x_vs_steps.pdf') 
 if GIF_FIG:
