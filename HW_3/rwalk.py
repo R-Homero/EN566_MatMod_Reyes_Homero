@@ -16,10 +16,12 @@ args 				= argparser.parse_args()
 #* Constants ------
 random.seed(time.time())
 DEBUG 				= False
-GIF_FIG				= True
+GIF_FIG				= False
 PART				= args.part
 steps 				= int(1e2)
+total_walks 		= 1e4
 final_positions 	= np.zeros((steps, 2))
+x_squared 			= np.zeros((steps))
 print(f'Debug mode:                    {DEBUG}')
 print(f'GIF figure generation:         {GIF_FIG}')
 #* Random Walk ------
@@ -27,6 +29,7 @@ for step_i in range(steps):
 	if step_i == 0:
 		position_i = [0,0]
 		final_positions[step_i] = position_i
+		x_squared[step_i] = position_i[0]**2
 	else:
 		rand_direction = random.random()
 		if rand_direction < 0.25:
@@ -42,7 +45,9 @@ for step_i in range(steps):
 			print(f'Jump: + y') if DEBUG else None
 			position_i[1] += 1
 		final_positions[step_i] = position_i
+		x_squared[step_i] = position_i[0]**2
 	print(f' Step {step_i}: {position_i}') if DEBUG else None
+x_squared_normalized = x_squared / steps
 #* Plot ------
 max_x, max_y 	= np.max(final_positions, axis=0)
 min_x, min_y 	= np.min(final_positions, axis=0)
