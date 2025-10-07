@@ -102,7 +102,7 @@ plt.savefig('x_vs_steps.pdf')
 if GIF_FIG:
 	for step_i in range(steps):
 		plt.figure(2).set_figwidth(5)
-		plt.plot(final_positions[:step_i+1,0], final_positions[:step_i+1,1], marker='p', 
+		plt.plot(final_positions_selected[:step_i+1,0], final_positions_selected[:step_i+1,1], marker='p',
 				markersize=7, fillstyle='none', linestyle='-', linewidth=1)
 		plt.title(f'2D Random Walk - Step {step_i}')
 		plt.xlabel('X')
