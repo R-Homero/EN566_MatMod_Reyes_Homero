@@ -70,7 +70,7 @@ for indx,bin_n in enumerate(bins):
 	plt.ylim(0, tick_positions[-1])
 	plt.title(f'{bin_n} Bins')
 plt.suptitle(f'Probability Distribution of {generate} random numbers', fontsize=14)
-plt.savefig(f'Random_Number_Distribution_{generate}.pdf')
+plt.savefig(f'Random_Number_Distribution_{generate}_part_{PART}.pdf')
 plt.tight_layout()
 plt.cla()
 plt.clf()
