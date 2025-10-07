@@ -53,12 +53,12 @@ x_squared_normalized = x_squared / steps
 #* Plot ------
 walk_number 				= random.randint(0, int(total_walks)-1) 
 final_positions_selected 	= final_positions[walk_number]
+max_x, max_y 				= np.max(final_positions_selected, axis=0)
+min_x, min_y 				= np.min(final_positions_selected, axis=0)
+select_x_lims 				= max(abs(max_x), abs(min_x)) + 1
+select_y_lims 				= max(abs(max_y), abs(min_y)) + 1
 if WALK_FIG:
 	#? Select one of the random walks and plot trajectory
-	max_x, max_y 				= np.max(final_positions_selected, axis=0)
-	min_x, min_y 				= np.min(final_positions_selected, axis=0)
-	select_x_lims 				= max(abs(max_x), abs(min_x)) + 1
-	select_y_lims 				= max(abs(max_y), abs(min_y)) + 1
 	plt.figure(1).set_figwidth(5)
 	plt.plot(final_positions_selected[:,0], final_positions_selected[:,1], marker='p', 
 			markersize=6, fillstyle='none', linestyle='-', linewidth=1)
