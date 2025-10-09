@@ -95,10 +95,14 @@ for t_i in range(ntimesteps):
         y0_guess    = 0     #. Offset
         p0          = [A_guess, mu_guess, sigma_guess, y0_guess]
         params, covariance = curve_fit(gaussian, x, C, p0=p0)
-        print(f'Fit @ time: {t_i*time_step:.0f} s') if DEBUG else None
-        print(f'Variance (theoretical): {variance:.3f}') if DEBUG else None
-        print(f'  - A     = {params[0]:.3f},\n  - mu    = {params[1]:.3f},\n  - sigma = {params[2]:.3f},\n  - y0    = {params[3]:.3f}') if DEBUG else None
-        print('-'*30) if DEBUG else None
+        if DEBUG:
+            print(f'Fit @ time: {t_i*time_step:.0f} s')
+            print(f'Variance (theoretical): {variance:.3f}')
+            print(f'  - A     = {params[0]:.3f}')
+            print(f'  - mu    = {params[1]:.3f}')
+            print(f'  - sigma = {params[2]:.3f}')
+            print(f'  - y0    = {params[3]:.3f}')
+            print('-'*30)
         A_fit, mu_fit, sigma_fit, y0_fit = params
         x_fit   = np.linspace(-10, 10, 30)
         C_fit   = gaussian(x_fit, A_fit, mu_fit, sigma_fit, y0_fit)
