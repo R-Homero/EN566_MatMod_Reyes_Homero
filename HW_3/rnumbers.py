@@ -25,9 +25,15 @@ if PART == '1':
 	print('Uniform distribution') if DEBUG else None
 	max 			= 2.2
 	tick_separation = 0.4
-	for i in range(generate):
-		r_i 		= random.random()
-		distribution.append(r_i)
+	modulus 		= 2**32
+	multiplier_a 	= 1664525
+	increment_c 	= 1013904223
+	r_i 			= random.random()
+	while len(distribution) < generate:
+		factor 		= multiplier_a * r_i + increment_c
+		r_i 		= factor % modulus
+		r_i_norm	= r_i/modulus
+		distribution.append(r_i_norm)
 
 if PART == '2':
 	print('Gaussian distribution') if DEBUG else None
@@ -75,4 +81,3 @@ plt.tight_layout()
 plt.cla()
 plt.clf()
 plt.close()
-
