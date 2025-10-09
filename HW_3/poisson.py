@@ -8,6 +8,7 @@ import 	subprocess
 import 	time
 
 DEBUG 				= True
+GIF_FIG 			= False
 #* Constants
 charge_separation 	= 0.6
 R 					= 10
@@ -28,12 +29,13 @@ q_plus_coordinates 	= [points_per_axis[index_right_to_center], center_coordinate
 q_plus_indices 		= np.argmin(np.abs(points_per_axis - q_plus_coordinates[0])), np.argmin(np.abs(points_per_axis - q_plus_coordinates[1]))
 q_minus_indices 	= np.argmin(np.abs(points_per_axis - q_minus_coordinates[0])), np.argmin(np.abs(points_per_axis - q_minus_coordinates[1]))
 
-print(f'WARNING: This script requires ImageMagick to create the Equipotential.gif file.') if DEBUG else None
-print(f'WARNING: GIF file creation slows execution time.') if DEBUG else None
-print(f'\nCharge location')
-print(f'\t+q: {[f"{float(x):.2f}" for x in q_plus_coordinates]}') if DEBUG else None
-print(f'\t-q: {[f"{float(x):.2f}" for x in q_minus_coordinates]}') if DEBUG else None
-print(f'Grid points per axis:          {len(points_per_axis)}') if DEBUG else None
+print(f'WARNING: This script requires ImageMagick to create the Equipotential.gif file.')
+print(f'WARNING: Creating the GIF file increases execution time.')
+if DEBUG:
+	print(f'\nCharge location')
+	print(f'\t+q: {[f"{float(x):.2f}" for x in q_plus_coordinates]}')
+	print(f'\t-q: {[f"{float(x):.2f}" for x in q_minus_coordinates]}')
+	print(f'Grid points per axis:          {len(points_per_axis)}')
 
 for i, x in enumerate(points_per_axis):
 	for j, y in enumerate(points_per_axis):
@@ -63,8 +65,9 @@ if DEBUG:
 
 number_of_lines 			= 20
 start_jacobi_time 			= time.time()
-print(f'\nStarting Jacobi algorithm for: {iteration_steps} iterations') if DEBUG else None
-print(f'Convergence threshold:         {conv_threshold}') if DEBUG else None
+if DEBUG:
+	print(f'\nStarting Jacobi algorithm for: {iteration_steps} iterations')
+	print(f'Convergence threshold:         {conv_threshold}')
 for indx,step in enumerate(range(iteration_steps)):
 	grid_old 				= grid_coordinates.copy()
 	V_old 					= grid_old[:, :, 2]
@@ -120,18 +123,19 @@ for indx,step in enumerate(range(iteration_steps)):
 			break
 
 print(f'Equipotential lines plotted:   {number_of_lines}') if DEBUG else None
-print(f'\nCreating equipotential.gif') if DEBUG else None
-frame_time 		= 0.5  				#. seconds per frame
-frame_time_ms 	= frame_time * 100  #. seconds to milliseconds
-start_time_gif	= time.time()
-sorted_file 	= "printf '%s\n' Equipotential_Lines_*.pdf | sort -V > sorted_figures.txt"
-string_gif 		= f'magick -density 200 -delay {frame_time_ms} -loop 0 @sorted_figures.txt -colors 256 Equipotential.gif'
-print(f'Time per frame in GIF:         {frame_time} s') if DEBUG else None
-subprocess.run(sorted_file, shell=True)
-subprocess.run(string_gif, shell=True)
-print(f'GIF created in:                {time.time() - start_time_gif:.2f} s') if DEBUG else None
-print(f'Removing Equipotential_Lines_*.pdf and sorted_figures.txt') if DEBUG else None
-subprocess.run('rm *Equipotential_Lines_*.pdf sorted_figures.txt', shell=True)
+if GIF_FIG:
+	print(f'\nCreating equipotential.gif') if DEBUG else None
+	frame_time 		= 0.5  				#. seconds per frame
+	frame_time_ms 	= frame_time * 100  #. seconds to milliseconds
+	start_time_gif	= time.time()
+	sorted_file 	= "printf '%s\n' Equipotential_Lines_*.pdf | sort -V > sorted_figures.txt"
+	string_gif 		= f'magick -density 200 -delay {frame_time_ms} -loop 0 @sorted_figures.txt -colors 256 Equipotential.gif'
+	print(f'Time per frame in GIF:         {frame_time} s') if DEBUG else None
+	subprocess.run(sorted_file, shell=True)
+	subprocess.run(string_gif, shell=True)
+	print(f'GIF created in:                {time.time() - start_time_gif:.2f} s') if DEBUG else None
+	print(f'Removing Equipotential_Lines_*.pdf and sorted_figures.txt') if DEBUG else None
+	subprocess.run('rm *Equipotential_Lines_*.pdf sorted_figures.txt', shell=True)
 
 if DEBUG:
 	#? Figure to visualize coordinates when convergence is reached
