@@ -2,16 +2,21 @@
 # Author: Homero Reyes
 # Date: 2025-10-07
 
-import sys
-import pathlib
+from    scipy.optimize          import curve_fit
 from 	matplotlib 				import pyplot 		as plt
 from 	random 					import randrange
 import 	numpy 					as np
-import 	argparse
-import 	time
 import 	subprocess
+import 	argparse
+import  warnings
+import 	time
+warnings.filterwarnings("ignore")
 
-GIF_FIG    = False
+DEBUG       = False
+GIF_FIG     = False
+def gaussian(x, A, mu, sigma, y0):
+    gaussian_function = A * np.exp(-((x - mu) ** 2) / (2 * sigma ** 2)) + y0
+    return gaussian_function
 #? System parameters
 L           = 50        #. system size in cm
 ntimesteps  = 100000    #. number of time steps
@@ -75,40 +80,32 @@ for t_i in range(ntimesteps):
     if t_i % step_plot == 0:
         plt.figure(3).set_figwidth(4.5)
         plt.plot(x,C,alpha=0.8,zorder=1)
-    # if t_i % step_plot-1 == 0 and t_i > 0:
     if t_i in steps_selected[:,1]:
         plt.figure(4)
-        # subplot_idx = int(t_i / step_plot + 1)
-        # subplot_idx = int(t_i / 1000)
         subplot_idx = steps_selected[np.where(steps_selected[:,1] == t_i)[0][0]][0]
         plt.subplot(1,5,subplot_idx)
         plt.plot(x,C,alpha=1,zorder=1,linewidth=1.5,color='k')
         #? Fit to Gaussian
         variance = np.sqrt(2*D*t_i*time_step)
         #. .................................
-        # * Gaussian fit parameters
-        # . Initial guess for the parameters
+        # * Fit parameters (initial guess)
         A_guess     = 1     #. Amplitude
         mu_guess    = 0     #. Mean (mu)
         sigma_guess = 2     #. variance (sigma)
         y0_guess    = 0     #. Offset
         p0          = [A_guess, mu_guess, sigma_guess, y0_guess]
-        from scipy.optimize import curve_fit
-        import warnings
-        def gaussian(x, A, mu, sigma, y0):
-           return A * np.exp(-((x - mu) ** 2) / (2 * sigma ** 2)) + y0
-        warnings.filterwarnings("ignore")
         params, covariance = curve_fit(gaussian, x, C, p0=p0)
-        print(f'Fit @ time: {t_i*time_step:.0f} s')
-        print(f'Variance (theoretical): {variance:.3f}')
-        print(f'  - A     = {params[0]:.3f},\n  - mu    = {params[1]:.3f},\n  - sigma = {params[2]:.3f},\n  - y0    = {params[3]:.3f}')
-        print('-'*30)
+        print(f'Fit @ time: {t_i*time_step:.0f} s') if DEBUG else None
+        print(f'Variance (theoretical): {variance:.3f}') if DEBUG else None
+        print(f'  - A     = {params[0]:.3f},\n  - mu    = {params[1]:.3f},\n  - sigma = {params[2]:.3f},\n  - y0    = {params[3]:.3f}') if DEBUG else None
+        print('-'*30) if DEBUG else None
         A_fit, mu_fit, sigma_fit, y0_fit = params
         x_fit   = np.linspace(-10, 10, 30)
         C_fit   = gaussian(x_fit, A_fit, mu_fit, sigma_fit, y0_fit)
         plt.plot(x_fit, C_fit, color='r', linestyle='--', label=f'$\sigma={params[2]:.2f}$',
                 zorder=3,linewidth=1.4,marker='^',fillstyle='none',markersize=3.5,alpha=0.8)
         #. .................................
+        #? Line to add calculated variance value to plot
         # factor    = 1 / (variance * np.sqrt(2 * np.pi))
         gaussian = np.exp(-((x)**2) / (2 * variance**2))
         gaussian -= (np.min(gaussian) - np.min(C))
