@@ -7,6 +7,8 @@ import 	numpy 						as np
 import 	random
 import 	time
 import 	argparse
+import 	warnings
+warnings.filterwarnings("ignore")
 
 #* Parameters ------
 argparser 			= argparse.ArgumentParser(description='Random Number Generator')
@@ -45,21 +47,30 @@ if PART == '2':
 		# print(f'r_i: {r_i:.3f} -> inverse_transform: {inverse_transform:.3f}') if DEBUG else None
 		if not np.isnan(inverse_transform):
 			distribution.append(inverse_transform)
-	print(f'End of loop. Generated {len(distribution)} random numbers.') if DEBUG else None
+	print(f'End of loop. Generated {len(distribution)} random numbers.\n') if DEBUG else None
 #* Plot ------
 tick_positions 		= np.arange(0, max, tick_separation)
-plt.figure(1).set_figwidth(5.5)
+plt.figure(1).set_figwidth(6.8)
 for indx,bin_n in enumerate(bins):
 	plt.subplot(1,3,indx+1)
-	plt.hist(distribution, bins=bin_n, alpha=0.8, label=bin_n,zorder=indx, color='C'+str(indx), density=True)
+	plt.hist(distribution, bins=bin_n, alpha=0.8, zorder=indx, color='C'+str(indx), density=True)
 	#. Gaussian ...................................
 	if PART == '2':
-		mu 			= 1
-		variance 	= 1
+		mu 			= np.mean(distribution)
+		variance 	= np.var(distribution)
 		sigma 		= np.sqrt(variance)
-		x 			= np.linspace(mu - 5*sigma, mu + 5*sigma, 100)
-		p 			= (1 / (sigma * np.sqrt(2 * np.pi))) * np.exp(-0.5 * ((x - mu) / sigma) ** 2)
-		plt.plot(x, p, color='k', linewidth=2, label='Gaussian Fit')
+		if DEBUG:
+			print(f'Fit parameter for {bin_n} bins:')
+			print(f'  - Mean:     {mu:.6f}')
+			print(f'  - Variance: {variance:.6f}')
+			print(f'  - Sigma:    {np.sqrt(variance):.6f}')
+			print('-'*25)
+		x			= np.linspace(-5,5, 50)
+		gaussian 	= (1 / (sigma * np.sqrt(2 * np.pi))) * np.exp(-0.5 * ((x - mu) / sigma) ** 2)
+		plt.figure(1)
+		plt.plot(x, gaussian, color='k', linewidth=1.5, label='Gaussian Fit',marker='o',fillstyle='none',markersize=3.5,alpha=0.6)
+		plt.ylim(0, tick_positions[-1])
+		plt.axvline(mu, color='r', linestyle='--', label='Mean (μ)', linewidth=0.9)
 		plt.xlim(0, 5)
 	# ............................................
 	elif PART == '1':
@@ -67,6 +78,8 @@ for indx,bin_n in enumerate(bins):
 	if indx == 0:
 		plt.ylabel('P(x)', fontsize=14)
 		plt.yticks(tick_positions,fontsize=10)
+	elif indx == 2:
+		plt.legend(fontsize=8,loc='upper right',framealpha=0)
 	else:
 		plt.ylabel('')
 		plt.yticks(tick_positions, labels=[])
