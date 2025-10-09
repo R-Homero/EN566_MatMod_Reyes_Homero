@@ -80,6 +80,8 @@ for indx,bin_n in enumerate(bins):
 		plt.yticks(tick_positions,fontsize=10)
 	elif indx == 2:
 		plt.legend(fontsize=8,loc='upper right',framealpha=0)
+		plt.yticks(tick_positions, labels=[])
+		plt.ylabel('')
 	else:
 		plt.ylabel('')
 		plt.yticks(tick_positions, labels=[])
