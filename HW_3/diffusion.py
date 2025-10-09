@@ -107,9 +107,10 @@ for t_i in range(ntimesteps):
         #. .................................
         #? Line to add calculated variance value to plot
         # factor    = 1 / (variance * np.sqrt(2 * np.pi))
-        gaussian = np.exp(-((x)**2) / (2 * variance**2))
-        gaussian -= (np.min(gaussian) - np.min(C))
-        plt.plot(x, gaussian, color='r', zorder=2,linewidth=0,label=f'$\sigma_T={variance:.2f}$')
+        x = np.linspace(-10, 10, npoints)
+        gaussian_direct = np.exp(-((x)**2) / (2 * variance**2))
+        gaussian_direct -= (np.min(gaussian_direct) - np.min(C))
+        plt.plot(x, gaussian_direct, color='r', zorder=2,linewidth=0,label=f'$\sigma_T={variance:.2f}$')
         #. .................................
         plt.legend(fontsize=8,loc='upper right',framealpha=0)
         plt.xlim(-10,10)
