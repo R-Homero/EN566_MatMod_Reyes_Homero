@@ -8,6 +8,7 @@ import 	subprocess
 import 	time
 
 def Jacobi_solver(grid, R, q_plus, q_minus, iteration_steps, conv_threshold,GIF_FIG:bool=False,DEBUG:bool=True):
+	start_jacobi_time 			= time.time()
 	for indx,step in enumerate(range(iteration_steps)):
 		grid_old 				= grid.copy()
 		V_old 					= grid_old[:, :, 2]
@@ -62,9 +63,9 @@ def Jacobi_solver(grid, R, q_plus, q_minus, iteration_steps, conv_threshold,GIF_
 				print(f'Convergence time:              {time.time() - start_jacobi_time:.2f} s') if DEBUG else None
 				break
 	
-	return grid, Delta_V, step
+	return grid, Delta_V, step+1
 
-PART 				= '1'
+PART 				= '2'
 DEBUG 				= True
 GIF_FIG 			= False
 #* Constants
@@ -90,8 +91,9 @@ q_minus_indices 	= np.argmin(np.abs(points_per_axis - q_minus_coordinates[0])), 
 
 print(f'WARNING: This script requires ImageMagick to create the Equipotential.gif file.')
 print(f'WARNING: Creating the GIF file increases execution time.')
+print(f'\nPart {PART} selected')
 if DEBUG:
-	print(f'\nCharge location')
+	print(f'Charge location')
 	print(f'\t+q: {[f"{float(x):.2f}" for x in q_plus_coordinates]}')
 	print(f'\t-q: {[f"{float(x):.2f}" for x in q_minus_coordinates]}')
 	print(f'Grid points per axis:          {len(points_per_axis)}')
