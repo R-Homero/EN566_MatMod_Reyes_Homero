@@ -95,7 +95,7 @@ for indx,step in enumerate(range(iteration_steps)):
 				# print(f'V_old @ ({i},{j}): {V_ij:.4f}, V_new: {V_ij_plus_1:.4f}') if DEBUG and step % 500 == 0 else None
 			grid_coordinates[i, j, 2] = V_ij_plus_1
 	#? Figure to visualize equipotential lines
-	if (step < 200 and step % 2 == 0) or (step > 200 and step % 50 == 0):
+	if GIF_FIG and ((step < 200 and step % 2 == 0) or (step > 200 and step % 50 == 0)):
 		equipotentials 			= np.linspace(np.min(grid_coordinates[:, :, 2]), np.max(grid_coordinates[:, :, 2]), number_of_lines)
 		plt.figure(2)
 		plt.contour(grid_coordinates[:, :, 0], grid_coordinates[:, :, 1], grid_coordinates[:, :, 2],
