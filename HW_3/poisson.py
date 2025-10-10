@@ -7,6 +7,63 @@ import 	numpy 						as np
 import 	subprocess
 import 	time
 
+def Jacobi_solver(grid, R, q_plus, q_minus, iteration_steps, conv_threshold,GIF_FIG:bool=False,DEBUG:bool=True):
+	for indx,step in enumerate(range(iteration_steps)):
+		grid_old 				= grid.copy()
+		V_old 					= grid_old[:, :, 2]
+		V_inside 				= V_old[grid_old[:, :, 3] < R]
+		V_outside 				= V_old[grid_old[:, :, 3] >= R]
+		positions_old_inside 	= grid_old[grid_old[:, :, 3] < R]
+		for i in range(1,len(points_per_axis)-1):
+			for j in range(1,len(points_per_axis)-1):
+				x, y, V_ij, distance_to_center = grid[i, j]
+				#. Boundary condition
+				if distance_to_center >= R:
+					V_ij_plus_1 = 0.0
+				#. +q charge
+				elif (x,y) 		== (q_minus[0], q_minus[1]):
+					V_ij_plus_1 = -1.0
+				#. -q charge
+				elif (x,y) 		== (q_plus[0], q_plus[1]):
+					V_ij_plus_1 = 1.0
+				else:
+					V_left   	= grid[i-1, j, 2]
+					V_right 	= grid[i+1, j, 2]
+					V_down 		= grid[i, j-1, 2]
+					V_up		= grid[i, j+1, 2]
+					V_ij_plus_1 = (V_up + V_down + V_left + V_right) / 4
+					# print(f'V_old @ ({i},{j}): {V_ij:.4f}, V_new: {V_ij_plus_1:.4f}') if DEBUG and step % 500 == 0 else None
+				grid[i, j, 2] = V_ij_plus_1
+		#? Figure to visualize equipotential lines
+		if GIF_FIG and ((step < 200 and step % 2 == 0) or (step > 200 and step % 50 == 0)):
+			equipotentials 			= np.linspace(np.min(grid[:, :, 2]), np.max(grid[:, :, 2]), number_of_lines)
+			plt.figure(2)
+			plt.contour(grid[:, :, 0], grid[:, :, 1], grid[:, :, 2],
+						levels 		= equipotentials,
+						cmap 		= 'winter',
+						linewidths 	= 1.1)
+			plt.scatter(grid[:, :, 0], grid[:, :, 1], color='grey', s=1,alpha=0.3)
+			plt.plot(q_minus[0], q_minus[1], 'ro', markersize=3, label='-q')
+			plt.plot(q_plus[0], q_plus[1], 'bo', markersize=3, label='+q')
+			plt.title(f'Dipole equipotentials. Step {step+1}')
+			plt.tick_params(left=False, bottom=False, labelleft=False, labelbottom=False)
+			plt.xlim(-R*1.5, R*1.5)
+			plt.ylim(-R*1.5, R*1.5)
+			plt.savefig(f'Equipotential_Lines_{step+1}.pdf')
+			plt.cla()
+			plt.clf()
+			plt.close()
+		#. Check convergence
+		if step > 200:
+			Delta_V = np.max(np.abs(grid[:, :, 2] - V_old))
+			if Delta_V < conv_threshold:
+				print(f'Converged after:               {step+1} steps') if DEBUG else None
+				print(f'Delta_V after {step+1} steps:      {Delta_V:.2e}') if DEBUG else None
+				print(f'Convergence time:              {time.time() - start_jacobi_time:.2f} s') if DEBUG else None
+				break
+	
+	return grid, Delta_V, step
+
 DEBUG 				= True
 GIF_FIG 			= False
 #* Constants
@@ -68,60 +125,8 @@ start_jacobi_time 			= time.time()
 if DEBUG:
 	print(f'\nStarting Jacobi algorithm for: {iteration_steps} iterations')
 	print(f'Convergence threshold:         {conv_threshold:.1e}')
-for indx,step in enumerate(range(iteration_steps)):
-	grid_old 				= grid_coordinates.copy()
-	V_old 					= grid_old[:, :, 2]
-	V_inside 				= V_old[grid_old[:, :, 3] < R]
-	V_outside 				= V_old[grid_old[:, :, 3] >= R]
-	positions_old_inside 	= grid_old[grid_old[:, :, 3] < R]
-	for i in range(1,len(points_per_axis)-1):
-		for j in range(1,len(points_per_axis)-1):
-			x, y, V_ij, distance_to_center = grid_coordinates[i, j]
-			#. Boundary condition
-			if distance_to_center >= R:
-				V_ij_plus_1 = 0.0
-			#. +q charge
-			elif (x,y) 		== (q_minus_coordinates[0], q_minus_coordinates[1]):
-				V_ij_plus_1 = -1.0
-			#. -q charge 
-			elif (x,y) 		== (q_plus_coordinates[0], q_plus_coordinates[1]):
-				V_ij_plus_1 = 1.0
-			else:
-				V_left   	= grid_coordinates[i-1, j, 2] 
-				V_right 	= grid_coordinates[i+1, j, 2] 
-				V_down 		= grid_coordinates[i, j-1, 2] 
-				V_up		= grid_coordinates[i, j+1, 2]
-				V_ij_plus_1 = (V_up + V_down + V_left + V_right) / 4
-				# print(f'V_old @ ({i},{j}): {V_ij:.4f}, V_new: {V_ij_plus_1:.4f}') if DEBUG and step % 500 == 0 else None
-			grid_coordinates[i, j, 2] = V_ij_plus_1
-	#? Figure to visualize equipotential lines
-	if GIF_FIG and ((step < 200 and step % 2 == 0) or (step > 200 and step % 50 == 0)):
-		equipotentials 			= np.linspace(np.min(grid_coordinates[:, :, 2]), np.max(grid_coordinates[:, :, 2]), number_of_lines)
-		plt.figure(2)
-		plt.contour(grid_coordinates[:, :, 0], grid_coordinates[:, :, 1], grid_coordinates[:, :, 2],
-					levels 		= equipotentials,
-					cmap 		= 'winter',
-					linewidths 	= 1.1)
-		plt.scatter(grid_coordinates[:, :, 0], grid_coordinates[:, :, 1], color='grey', s=1,alpha=0.3)
-		plt.plot(q_minus_coordinates[0], q_minus_coordinates[1], 'ro', markersize=3, label='-q')
-		plt.plot(q_plus_coordinates[0], q_plus_coordinates[1], 'bo', markersize=3, label='+q')
-		plt.title(f'Dipole equipotentials. Step {step+1}')
-		plt.tick_params(left=False, bottom=False, labelleft=False, labelbottom=False)
-		plt.xlim(-R*1.5, R*1.5)
-		plt.ylim(-R*1.5, R*1.5)
-		plt.savefig(f'Equipotential_Lines_{step+1}.pdf')
-		plt.cla()
-		plt.clf()
-		plt.close()
-	#. Check convergence
-	if step > 200:
-		Delta_V = np.max(np.abs(grid_coordinates[:, :, 2] - V_old))
-		if Delta_V < conv_threshold:
-			print(f'Converged after:               {step+1} steps') if DEBUG else None
-			print(f'Delta_V after {step+1} steps:      {Delta_V:.2e}') if DEBUG else None
-			print(f'Convergence time:              {time.time() - start_jacobi_time:.2f} s') if DEBUG else None
-			break
-
+#? Run Jacobi solver
+grid_coordinates, Delta_V, step = Jacobi_solver(grid_coordinates, R, q_plus_coordinates, q_minus_coordinates, iteration_steps, conv_threshold,GIF_FIG,DEBUG)
 print(f'Equipotential lines plotted:   {number_of_lines}') if DEBUG else None
 if GIF_FIG:
 	print(f'\nCreating equipotential.gif') if DEBUG else None
