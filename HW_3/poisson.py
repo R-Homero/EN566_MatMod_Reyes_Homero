@@ -12,8 +12,8 @@ GIF_FIG 			= False
 #* Constants
 charge_separation 	= 0.6
 R 					= 10
-iteration_steps 	= 10000
-conv_threshold 		= 1e-1
+iteration_steps 	= 100000
+conv_threshold 		= 1e-6
 delta_grid 			= 0.3
 epsilon_0 			= 8.854e-12
 Q_over_epsilon_0 	= 1.0 
