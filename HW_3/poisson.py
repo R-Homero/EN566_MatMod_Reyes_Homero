@@ -124,46 +124,84 @@ if DEBUG:
 	plt.clf()
 	plt.close()
 
-start_jacobi_time 			= time.time()
-if DEBUG:
-	print(f'\nStarting Jacobi algorithm for: {iteration_steps} iterations')
-	print(f'Convergence threshold:         {conv_threshold:.1e}')
-#? Run Jacobi solver
-grid_coordinates, Delta_V, step = Jacobi_solver(grid_coordinates, R, q_plus_coordinates, q_minus_coordinates, iteration_steps, conv_threshold,GIF_FIG,DEBUG)
-print(f'Equipotential lines plotted:   {number_of_lines}') if DEBUG else None
-if GIF_FIG:
-	print(f'\nCreating equipotential.gif') if DEBUG else None
-	frame_time 		= 0.5  				#. seconds per frame
-	frame_time_ms 	= frame_time * 100  #. seconds to milliseconds
-	start_time_gif	= time.time()
-	sorted_file 	= "printf '%s\n' Equipotential_Lines_*.pdf | sort -V > sorted_figures.txt"
-	string_gif 		= f'magick -density 200 -delay {frame_time_ms} -loop 0 @sorted_figures.txt -colors 256 Equipotential.gif'
-	print(f'Time per frame in GIF:         {frame_time} s') if DEBUG else None
-	subprocess.run(sorted_file, shell=True)
-	subprocess.run(string_gif, shell=True)
-	print(f'GIF created in:                {time.time() - start_time_gif:.2f} s') if DEBUG else None
-	print(f'Removing Equipotential_Lines_*.pdf and sorted_figures.txt') if DEBUG else None
-	subprocess.run('rm *Equipotential_Lines_*.pdf sorted_figures.txt', shell=True)
+thresholds 	= [1,1e-1,1e-2,1e-3, 1e-4, 1e-5, 1e-6] if PART == '2' else [conv_threshold]
+iter_needed = [] if PART == '2' else None
+if PART == '1' or PART == '2':
+	if DEBUG:
+		print(f'\nStarting Jacobi algorithm for max {iteration_steps} iterations')
+	# ? Run Jacobi solver
+	for ct_i in thresholds:
+		grid_coordinates_original = grid_coordinates.copy()
+		print(f'Convergence threshold:         {ct_i:.1e}') if DEBUG else None
+		Jacobi_coordinates, Delta_V, iterations_convergence = Jacobi_solver(grid 	= grid_coordinates_original,
+																	R 				= R,
+																	q_plus 			= q_plus_coordinates,
+																	q_minus 		= q_minus_coordinates,
+																	iteration_steps = iteration_steps,
+																	conv_threshold 	= ct_i,
+																	GIF_FIG 		= GIF_FIG,
+																	DEBUG 			= DEBUG)
+		if PART == '2':
+			iter_needed.append(iterations_convergence)
+		print('-'*40) if DEBUG else None
+	print(f'Equipotential lines plotted:   {number_of_lines}') if DEBUG else None
+	if GIF_FIG:
+		print(f'\nCreating equipotential.gif') if DEBUG else None
+		frame_time 		= 0.5  				#. seconds per frame
+		frame_time_ms 	= frame_time * 100  #. seconds to milliseconds
+		start_time_gif	= time.time()
+		sorted_file 	= "printf '%s\n' Equipotential_Lines_*.pdf | sort -V > sorted_figures.txt"
+		string_gif 		= f'magick -density 200 -delay {frame_time_ms} -loop 0 @sorted_figures.txt -colors 256 Equipotential.gif'
+		print(f'Time per frame in GIF:         {frame_time} s') if DEBUG else None
+		subprocess.run(sorted_file, shell=True)
+		subprocess.run(string_gif, shell=True)
+		print(f'GIF created in:                {time.time() - start_time_gif:.2f} s') if DEBUG else None
+		print(f'Removing Equipotential_Lines_*.pdf and sorted_figures.txt') if DEBUG else None
+		subprocess.run('rm *Equipotential_Lines_*.pdf sorted_figures.txt', shell=True)
 
-if DEBUG:
-	#? Figure to visualize coordinates when convergence is reached
-	number_of_lines 		= 3000
-	equipotentials 			= np.linspace(np.min(grid_coordinates[:, :, 2]), np.max(grid_coordinates[:, :, 2]), number_of_lines)
-	colormap 				= 'viridis'
-	plt.figure(3)
-	plt.contour(grid_coordinates[:, :, 0], grid_coordinates[:, :, 1], grid_coordinates[:, :, 2],
-				levels 		= equipotentials[::1],
-				cmap 		= colormap,
-				linewidths 	= 1.1)
-	plt.scatter(grid_coordinates[:, :, 0], grid_coordinates[:, :, 1], color='grey', s=1,alpha=0.25)
-	plt.plot(q_minus_coordinates[0],q_minus_coordinates[1],marker='o',markersize=3,color='r',label='$-q$',linewidth=0)
-	plt.plot(q_plus_coordinates[0],q_plus_coordinates[1],marker='o',markersize=3,color='b',label='$+q$',linewidth=0)
-	plt.legend(fontsize=10,loc='upper right',framealpha=1,frameon=True,edgecolor='black')
-	plt.tick_params(left=False, bottom=False, labelleft=False, labelbottom=False)
-	plt.xlim(-R*1.05, R*1.05)
-	plt.ylim(-R*1.05, R*1.05)
-	plt.title(f'Potential after {step+1} iterations')
-	plt.savefig(f'Potential_iterations.pdf')
-	plt.cla()
-	plt.clf()
-	plt.close()
+	if DEBUG and PART == '1':
+		#? Figure to visualize coordinates when convergence is reached
+		number_of_lines 		= 3000
+		equipotentials 			= np.linspace(np.min(Jacobi_coordinates[:, :, 2]), np.max(Jacobi_coordinates[:, :, 2]), number_of_lines)
+		colormap 				= 'viridis'
+		plt.figure(3)
+		plt.contour(Jacobi_coordinates[:, :, 0], Jacobi_coordinates[:, :, 1], Jacobi_coordinates[:, :, 2],
+					levels 		= equipotentials[::1],
+					cmap 		= colormap,
+					linewidths 	= 1.1)
+		plt.scatter(Jacobi_coordinates[:, :, 0], Jacobi_coordinates[:, :, 1], color='grey', s=1,alpha=0.25)
+		plt.plot(q_minus_coordinates[0],q_minus_coordinates[1],marker='o',markersize=3,color='r',label='$-q$',linewidth=0)
+		plt.plot(q_plus_coordinates[0],q_plus_coordinates[1],marker='o',markersize=3,color='b',label='$+q$',linewidth=0)
+		plt.legend(fontsize=10,loc='upper right',framealpha=1,frameon=True,edgecolor='black')
+		plt.tick_params(left=False, bottom=False, labelleft=False, labelbottom=False)
+		plt.xlim(-R*1.05, R*1.05)
+		plt.ylim(-R*1.05, R*1.05)
+		plt.title(f'Potential after {iterations_convergence} iterations')
+		plt.savefig(f'Potential_iterations.pdf')
+		plt.cla()
+		plt.clf()
+		plt.close()
+	if PART == '2':
+		plt.figure(4).set_figwidth(4.5)
+		plt.plot(thresholds, iter_needed, marker='^', markersize=5,linestyle='dashed',linewidth=1.2)
+		plt.xscale('log')
+		plt.yscale('log')
+		plt.xlabel(r'Convergence threshold ($\epsilon$)', fontsize=12)
+		plt.ylabel(r'$N_{iter}(\epsilon)$', fontsize=12)
+		plt.title('Iterations for convergence', fontsize=14)
+		plt.tick_params(axis='both', direction='inout', length=6, right=True)
+		plt.xticks(fontsize=10)
+		plt.yticks(fontsize=10)
+		plt.tight_layout()
+		plt.savefig('Iterations_vs_Threshold.pdf')
+		plt.figure(5).set_figwidth(4.5)
+		plt.plot(thresholds, iter_needed, marker='^', markersize=5,linestyle='dashed',linewidth=1.2)
+		plt.xscale('log')
+		plt.xlabel(r'Convergence threshold ($\epsilon$)', fontsize=12)
+		plt.ylabel(r'$N_{iter}(\epsilon)$', fontsize=12)
+		plt.title('Iterations for convergence', fontsize=14)
+		plt.tick_params(axis='both', direction='inout', length=6, right=True)
+		plt.xticks(fontsize=10)
+		plt.yticks(fontsize=10)
+		plt.tight_layout()
+		plt.savefig('Iterations_vs_Threshold_1.pdf')
