@@ -139,15 +139,22 @@ if GIF_FIG:
 
 if DEBUG:
 	#? Figure to visualize coordinates when convergence is reached
+	number_of_lines 		= 3000
+	equipotentials 			= np.linspace(np.min(grid_coordinates[:, :, 2]), np.max(grid_coordinates[:, :, 2]), number_of_lines)
+	colormap 				= 'viridis'
 	plt.figure(3)
-	plt.plot(q_minus_coordinates[0],q_minus_coordinates[1],'ro',markersize=3)
-	plt.plot(q_plus_coordinates[0],q_plus_coordinates[1],'bo',markersize=3)
-	fig = plt.gcf()
-	ax 	= fig.gca()
-	plt.scatter(grid_coordinates[:, :, 0], grid_coordinates[:, :, 1], c=grid_coordinates[:, :, 2], cmap='viridis', s=1)
-	plt.xlim(-R*1.5, R*1.5)
-	plt.ylim(-R*1.5, R*1.5)
-	plt.title(f'Potential after {step+1} iterations.pdf')
+	plt.contour(grid_coordinates[:, :, 0], grid_coordinates[:, :, 1], grid_coordinates[:, :, 2],
+				levels 		= equipotentials[::1],
+				cmap 		= colormap,
+				linewidths 	= 1.1)
+	plt.scatter(grid_coordinates[:, :, 0], grid_coordinates[:, :, 1], color='grey', s=1,alpha=0.25)
+	plt.plot(q_minus_coordinates[0],q_minus_coordinates[1],marker='o',markersize=3,color='r',label='$-q$',linewidth=0)
+	plt.plot(q_plus_coordinates[0],q_plus_coordinates[1],marker='o',markersize=3,color='b',label='$+q$',linewidth=0)
+	plt.legend(fontsize=10,loc='upper right',framealpha=1,frameon=True,edgecolor='black')
+	plt.tick_params(left=False, bottom=False, labelleft=False, labelbottom=False)
+	plt.xlim(-R*1.05, R*1.05)
+	plt.ylim(-R*1.05, R*1.05)
+	plt.title(f'Potential after {step+1} iterations')
 	plt.savefig(f'Potential_iterations.pdf')
 	plt.cla()
 	plt.clf()
