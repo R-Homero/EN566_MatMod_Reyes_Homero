@@ -67,7 +67,7 @@ number_of_lines 			= 20
 start_jacobi_time 			= time.time()
 if DEBUG:
 	print(f'\nStarting Jacobi algorithm for: {iteration_steps} iterations')
-	print(f'Convergence threshold:         {conv_threshold}')
+	print(f'Convergence threshold:         {conv_threshold:.1e}')
 for indx,step in enumerate(range(iteration_steps)):
 	grid_old 				= grid_coordinates.copy()
 	V_old 					= grid_old[:, :, 2]
