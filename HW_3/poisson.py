@@ -12,9 +12,6 @@ def Jacobi_solver(grid, R, q_plus, q_minus, iteration_steps, conv_threshold,GIF_
 	for indx,step in enumerate(range(iteration_steps)):
 		grid_old 				= grid.copy()
 		V_old 					= grid_old[:, :, 2]
-		V_inside 				= V_old[grid_old[:, :, 3] < R]
-		V_outside 				= V_old[grid_old[:, :, 3] >= R]
-		positions_old_inside 	= grid_old[grid_old[:, :, 3] < R]
 		for i in range(1,len(points_per_axis)-1):
 			for j in range(1,len(points_per_axis)-1):
 				x, y, V_ij, distance_to_center = grid[i, j]
