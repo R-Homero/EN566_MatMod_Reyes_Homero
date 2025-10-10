@@ -64,6 +64,7 @@ def Jacobi_solver(grid, R, q_plus, q_minus, iteration_steps, conv_threshold,GIF_
 	
 	return grid, Delta_V, step
 
+PART 				= '1'
 DEBUG 				= True
 GIF_FIG 			= False
 #* Constants
@@ -74,6 +75,7 @@ conv_threshold 		= 1e-6
 delta_grid 			= 0.3
 epsilon_0 			= 8.854e-12
 Q_over_epsilon_0 	= 1.0 
+number_of_lines 	= 20
 points_per_axis 	= np.arange(-R*1.5, R*1.5, delta_grid)
 
 # task: Fix grid_coordinates dimension
@@ -120,7 +122,6 @@ if DEBUG:
 	plt.clf()
 	plt.close()
 
-number_of_lines 			= 20
 start_jacobi_time 			= time.time()
 if DEBUG:
 	print(f'\nStarting Jacobi algorithm for: {iteration_steps} iterations')
