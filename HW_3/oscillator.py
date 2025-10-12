@@ -27,43 +27,49 @@ PE, KE, TE 				= [], [], []
 integration_time 		= np.arange(0, total_time+time_step, time_step)
 #* ========================================================================================================== 
 #* Euler-Cromer 
-for t_i in integration_time:
-	if t_i == 0:
-		theta_i 	= theta_0
-		omega_i 	= omega_0
-		pe_i 		= mass*g*l*(theta_i**2)/2
-		ke_i 		= mass*(l*omega_i)**2/2
-		theta_time.append(theta_i)
-		omega_time.append(omega_i)
+def Euler_Cromer(theta_0, omega_0,mass,g,l,gamma,alfa_D,Omega_D,time_step,total_time,linear:bool=True):
+	integration_time 		= np.arange(0, total_time+time_step, time_step)
+	for t_i in integration_time:
+		if t_i == 0:
+			theta_i 	= theta_0
+			omega_i 	= omega_0
+			pe_i 		= mass*g*l*(theta_i**2)/2
+			ke_i 		= mass*(l*omega_i)**2/2
+			theta_time.append(theta_i)
+			omega_time.append(omega_i)
+			PE.append(pe_i)
+			KE.append(ke_i)
+			TE.append(pe_i+ke_i)
+		if linear:
+			omega_i_plus_1 	= omega_i - ((g/l)*theta_i + 2*gamma*omega_i - alfa_D*np.sin(Omega_D*t_i)) * time_step
+		elif not linear:
+			omega_i_plus_1 	= omega_i - ((g/l)*np.sin(theta_i) + 2*gamma*omega_i - alfa_D*np.sin(Omega_D*t_i)) * time_step
+		theta_i_plus_1 	= theta_i + omega_i_plus_1 * time_step
+		#. Check if the angle is in [-pi, pi], otherwise adjust
+		if -np.pi <= theta_i_plus_1 <= np.pi:
+			pass
+		else:
+			if theta_i_plus_1 > np.pi:
+				theta_i_plus_1 -= 2*np.pi
+			elif theta_i_plus_1 < -np.pi:
+				theta_i_plus_1 += 2*np.pi
+		#. Recalculate energies
+		pe_i_plus_1		= pe_i + mass*g*l*(theta_i_plus_1**2)/2
+		ke_i_plus_1		= ke_i + mass*(l*omega_i_plus_1)**2/2 
+		#. Store values
+		theta_time.append(theta_i_plus_1)
+		omega_time.append(omega_i_plus_1)
 		PE.append(pe_i)
 		KE.append(ke_i)
 		TE.append(pe_i+ke_i)
-	omega_i_plus_1 	= omega_i - ((g/l)*theta_i + 2*gamma*omega_i - alfa_D*np.sin(Omega_D*t_i)) * time_step
-	# omega_i_plus_1 	= omega_i - ((g/l)*np.sin(theta_i) + 2*gamma*omega_i - alfa_D*np.sin(Omega_D*t_i)) * time_step
-	theta_i_plus_1 	= theta_i + omega_i_plus_1 * time_step
-	#. Check if the angle is in [-pi, pi], otherwise adjust
-	if -np.pi <= theta_i_plus_1 <= np.pi:
-		pass
-	else:
-		if theta_i_plus_1 > np.pi:
-			theta_i_plus_1 -= 2*np.pi
-		elif theta_i_plus_1 < -np.pi:
-			theta_i_plus_1 += 2*np.pi
-	#. Recalculate energies
-	pe_i_plus_1		= pe_i + mass*g*l*(theta_i_plus_1**2)/2
-	ke_i_plus_1		= ke_i + mass*(l*omega_i_plus_1)**2/2 
-	#. Store values
-	theta_time.append(theta_i_plus_1)
-	omega_time.append(omega_i_plus_1)
-	PE.append(pe_i)
-	KE.append(ke_i)
-	TE.append(pe_i+ke_i)
-	#. Update values for next iteration
-	theta_i 	= theta_i_plus_1
-	omega_i 	= omega_i_plus_1
-	pe_i 		= pe_i_plus_1
-	ke_i 		= ke_i_plus_1
+		#. Update values for next iteration
+		theta_i 	= theta_i_plus_1
+		omega_i 	= omega_i_plus_1
+		pe_i 		= pe_i_plus_1
+		ke_i 		= ke_i_plus_1
+	return theta_time, omega_time, PE, KE, TE
 #* .................................................................
+theta_time, omega_time, PE, KE, TE = Euler_Cromer(theta_0, omega_0,mass,g,l,gamma,alfa_D,Omega_D,time_step,total_time,linear=False)
 #* Plot angle and angular velocity
 y_min 			= min(min(theta_time), min(omega_time)) * 1.1
 y_max 			= max(max(theta_time), max(omega_time)) * 1.1
@@ -74,16 +80,18 @@ plt.gca().yaxis.set_tick_params(color='blue')
 plt.xlabel('Time (s)', fontsize=14)
 plt.tick_params(axis='both', direction='inout', length=6,top=True, right=True)
 plt.title('Oscillatory  motion in simple pendulum')
-
+#. First y-axis for theta ......................... 
 ax 				= plt.gca()  
 ax.set_ylabel('$\\theta$ [rad]', color='blue',fontsize=14)
+ax.ticklabel_format(style='sci', axis='y', scilimits=(0,0))
 ax.tick_params(axis='y', labelcolor='b', labelsize=12,length=6)
 ax.set_ylim(y_min, y_max)
-#. Second y-axis for omega 
+#. Second y-axis for omega ........................
 ax2 			= ax.twinx()  
 ax2.plot(integration_time, np.array(omega_time[:-1]), color='red',) 
 ax2.spines['right'].set_color('red')
-ax2.set_ylabel('$\\Omega$ [rad/s]', color='red',fontsize=14)
+ax2.set_ylabel('$\\Omega$ [rad/s]', color='red', fontsize=14)
+ax2.ticklabel_format(style='sci', axis='y', scilimits=(0,0))
 ax2.set_ylim(y_min, y_max)
 ax2.tick_params(axis='y',  direction='inout', labelcolor='red',labelsize=12,length=6,color='red')
 plt.gca().spines['left'].set_color('blue')
