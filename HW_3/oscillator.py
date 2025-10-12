@@ -13,12 +13,14 @@ l 			= 9.8  #. m
 gamma 		= 0.35 #. s^-1
 alfa_D 		= 0.2 #. rad/s^2
 mass   		= 1.0 	#. kg
-total_time 	= 40 	#. s
+total_time 	= 80 	#. s
 time_step  	= 0.01 	#. s
 omega_0   	= 0.0  	#. rad/s
-theta_0   	= 1 	#. degrees
+theta_0   	= 0.05 	#. degrees
 theta_0   	= np.radians(theta_0) #. rad
-Omega_D 	= omega_0
+Omega_D 	= np.sqrt((g/l)-(2*gamma**2)) #. rad/s
+Omega_D 	= np.sqrt(g/l) #. rad/s
+# Omega_D 	= omega_0
 
 theta_time, omega_time 	= [], []
 PE, KE, TE 				= [], [], []
@@ -36,7 +38,8 @@ for t_i in integration_time:
 		PE.append(pe_i)
 		KE.append(ke_i)
 		TE.append(pe_i+ke_i)
-	omega_i_plus_1 	= omega_i - ((g/l)*np.sin(theta_i) + 2*gamma*omega_i - alfa_D*np.sin(Omega_D*t_i)) * time_step
+	omega_i_plus_1 	= omega_i - ((g/l)*theta_i + 2*gamma*omega_i - alfa_D*np.sin(Omega_D*t_i)) * time_step
+	# omega_i_plus_1 	= omega_i - ((g/l)*np.sin(theta_i) + 2*gamma*omega_i - alfa_D*np.sin(Omega_D*t_i)) * time_step
 	theta_i_plus_1 	= theta_i + omega_i_plus_1 * time_step
 	#. Check if the angle is in [-pi, pi], otherwise adjust
 	if -np.pi <= theta_i_plus_1 <= np.pi:
