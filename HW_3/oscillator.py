@@ -23,12 +23,13 @@ Omega_D 	= np.sqrt((g/l)-(2*gamma**2)) #. rad/s
 Omega_D 	= np.sqrt(g/l) #. rad/s
 # Omega_D 	= omega_0
 
-theta_time, omega_time 	= [], []
-PE, KE, TE 				= [], [], []
+
 integration_time 		= np.arange(0, total_time+time_step, time_step)
 #* ========================================================================================================== 
 #* Euler-Cromer 
 def Euler_Cromer(theta_0, omega_0,mass,g,l,gamma,alfa_D,Omega_D,time_step,total_time,linear:bool=True):
+	theta_time, omega_time 	= [], []
+	PE, KE, TE 				= [], [], []
 	integration_time 		= np.arange(0, total_time+time_step, time_step)
 	for t_i in integration_time:
 		if t_i == 0:
@@ -70,47 +71,69 @@ def Euler_Cromer(theta_0, omega_0,mass,g,l,gamma,alfa_D,Omega_D,time_step,total_
 		ke_i 		= ke_i_plus_1
 	return theta_time, omega_time, PE, KE, TE
 #* .................................................................
-theta_time, omega_time, PE, KE, TE = Euler_Cromer(theta_0 	= theta_0, 
-												omega_0 	= omega_0,
-												mass 		= mass,
-												g 			= g,
-												l 			= l,
-												gamma 		= gamma,
-												alfa_D 		= alfa_D,
-												Omega_D 	= Omega_D,
-												time_step 	= time_step,
-												total_time 	= total_time,
-												linear=False)
-#* Plot angle and angular velocity
-y_min 			= min(min(theta_time), min(omega_time)) * 1.1
-y_max 			= max(max(theta_time), max(omega_time)) * 1.1
+omega_d_list = [Omega_D*i for i in np.arange(0.1,1.6,0.1)]
+if DEBUG:
+	print(f'Calculating theta(time) and omega(time) with Euler-Cromer')
+	print(f'Calculating for: [ 0.1*Omega_D, 1.5*Omega_D ]')
+	print(f'Omega_D:         {Omega_D:.3f} rad/s')
+	debug_data = {'theta':[], 'omega':[], 'PE':[], 'KE':[], 'TE':[]}
 
-plt.figure(1).set_figwidth(5)
-plt.plot(integration_time, theta_time[:-1], color='C0',)
-plt.gca().yaxis.set_tick_params(color='C0')
-plt.xlabel('Time (s)', fontsize=14)
-plt.tick_params(axis='both', direction='inout', length=6,top=False, right=True)
-plt.title('Oscillatory  motion in simple pendulum')
-#. First y-axis for theta ......................... 
-ax 				= plt.gca()  
-ax.set_ylabel('$\\theta$ [rad]', color='C0',fontsize=14)
-ax.ticklabel_format(style='sci', axis='y', scilimits=(0,0))
-ax.tick_params(axis='y', labelcolor='C0', labelsize=12,length=6)
-ax.set_ylim(y_min, y_max)
-#. Second y-axis for omega ........................
-ax2 			= ax.twinx()  
-ax2.plot(integration_time, np.array(omega_time[:-1]), color='C1',) 
-ax2.spines['right'].set_color('C1')
-ax2.set_ylabel('$\\Omega$ [rad/s]', color='C1', fontsize=14)
-ax2.ticklabel_format(style='sci', axis='y', scilimits=(0,0))
-ax2.set_ylim(y_min, y_max)
-ax2.tick_params(axis='y',  direction='inout', labelcolor='C1',labelsize=12,length=6,color='C1')
-plt.gca().spines['left'].set_color('C0')
-plt.tight_layout()
-plt.savefig('Pendulum.pdf')
-plt.cla()
-plt.clf()
-plt.close()
+for od_i in omega_d_list:
+	theta_time, omega_time, PE, KE, TE = Euler_Cromer(theta_0 	= theta_0, 
+													omega_0 	= omega_0,
+													mass 		= mass,
+													g 			= g,
+													l 			= l,
+													gamma 		= gamma,
+													alfa_D 		= alfa_D,
+													Omega_D 	= od_i,
+													time_step 	= time_step,
+													total_time 	= total_time,
+													linear=False)
+	if DEBUG:
+		print(f'  Omega_D = {od_i:.3f} rad/s')
+		print(f'    theta_time length: {len(theta_time)}')
+		print(f'    omega_time length: {len(omega_time)}')
+		print('-'*30)
+	if DEBUG and od_i == Omega_D:
+		debug_data['theta'] 	= theta_time
+		debug_data['omega'] 	= omega_time
+		debug_data['PE'] 		= PE
+		debug_data['KE'] 		= KE
+		debug_data['TE'] 		= TE
+if DEBUG:
+	theta_time = debug_data['theta']
+	omega_time = debug_data['omega']
+	#* Plot angle and angular velocity for Omega_D = sqrt(g/l)
+	y_min 			= min(min(theta_time), min(omega_time)) * 1.1
+	y_max 			= max(max(theta_time), max(omega_time)) * 1.1
+
+	plt.figure(1).set_figwidth(5)
+	plt.plot(integration_time, theta_time[:-1], color='C0',)
+	plt.gca().yaxis.set_tick_params(color='C0')
+	plt.xlabel('Time (s)', fontsize=14)
+	plt.tick_params(axis='both', direction='inout', length=6,top=False, right=True)
+	plt.title('Oscillatory  motion in simple pendulum')
+	#. First y-axis for theta ......................... 
+	ax 				= plt.gca()  
+	ax.set_ylabel('$\\theta$ [rad]', color='C0',fontsize=14)
+	ax.ticklabel_format(style='sci', axis='y', scilimits=(0,0))
+	ax.tick_params(axis='y', labelcolor='C0', labelsize=12,length=6)
+	ax.set_ylim(y_min, y_max)
+	#. Second y-axis for omega ........................
+	ax2 			= ax.twinx()  
+	ax2.plot(integration_time, np.array(omega_time[:-1]), color='C1',) 
+	ax2.spines['right'].set_color('C1')
+	ax2.set_ylabel('$\\Omega$ [rad/s]', color='C1', fontsize=14)
+	ax2.ticklabel_format(style='sci', axis='y', scilimits=(0,0))
+	ax2.set_ylim(y_min, y_max)
+	ax2.tick_params(axis='y',  direction='inout', labelcolor='C1',labelsize=12,length=6,color='C1')
+	plt.gca().spines['left'].set_color('C0')
+	plt.tight_layout()
+	plt.savefig('Pendulum_Euler_Cromer.pdf')
+	plt.cla()
+	plt.clf()
+	plt.close()
 exit()
 #* .................................................................
 #* Plot energies
