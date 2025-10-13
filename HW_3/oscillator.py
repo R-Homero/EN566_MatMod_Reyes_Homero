@@ -175,17 +175,17 @@ def theta_dependency(linear, theta_i,k_n):
 		if k_n ==0:
 			return theta_i
 		elif k_n ==1 or k_n ==2:
-			return theta_i + 0.5*eval('k'+str(k_n)+'_theta')
+			return f"theta_i + 0.5*eval('k'+str({k_n})+'_theta')"
 		elif k_n ==3:
-			return theta_i + eval('k'+str(k_n)+'_theta')
+			return f"theta_i + eval('k'+str({k_n})+'_theta')"
 	else:
 		print(f'  Returning nonlinear term') if DEBUG else None
 		if k_n ==0:
 			return np.sin(theta_i)
 		elif k_n ==1 or k_n ==2:
-			return np.sin(theta_i+0.5*eval('k'+str(k_n)+'_theta'))
+			return f"np.sin(theta_i+0.5*eval('k'+str({k_n})+'_theta'))"
 		elif k_n ==3:
-			return np.sin(theta_i+eval('k'+str(k_n)+'_theta'))
+			return f"np.sin(theta_i+eval('k'+str({k_n})+'_theta'))"
 
 
 def RungeKutta_4(theta_0, omega_0,mass,g,l,gamma,alfa_D,Omega_D,time_step,total_time,linear:bool=True):
@@ -209,13 +209,16 @@ def RungeKutta_4(theta_0, omega_0,mass,g,l,gamma,alfa_D,Omega_D,time_step,total_
 		k1_omega = (- (g/l)*theta_dependency(linear,theta_i,0) - 2*gamma*omega_i + alfa_D*np.sin(Omega_D*t_i)) * time_step
 		k1_theta = omega_i * time_step
 
-		k2_omega = (- (g/l)*theta_dependency(linear,theta_i,1) - 2*gamma*(omega_i + 0.5*k1_omega) + alfa_D*np.sin(Omega_D*(t_i + 0.5*time_step))) * time_step
+		theta_dependency_for_k2 = eval(theta_dependency(linear,theta_i,1))
+		k2_omega = (- (g/l)*theta_dependency_for_k2 - 2*gamma*(omega_i + 0.5*k1_omega) + alfa_D*np.sin(Omega_D*(t_i + 0.5*time_step))) * time_step
 		k2_theta = (omega_i + 0.5*k1_omega) * time_step
 
-		k3_omega = (- (g/l)*theta_dependency(linear,theta_i,2) - 2*gamma*(omega_i + 0.5*k2_omega) + alfa_D*np.sin(Omega_D*(t_i + 0.5*time_step))) * time_step
+		theta_dependency_for_k3 = eval(theta_dependency(linear,theta_i,2))
+		k3_omega = (- (g/l)*theta_dependency_for_k3 - 2*gamma*(omega_i + 0.5*k2_omega) + alfa_D*np.sin(Omega_D*(t_i + 0.5*time_step))) * time_step
 		k3_theta = (omega_i + 0.5*k2_omega) * time_step
 
-		k4_omega = (- (g/l)*theta_dependency(linear,theta_i,3)) - 2*gamma*(omega_i + k3_omega) + alfa_D*np.sin(Omega_D*(t_i + time_step)) * time_step
+		theta_dependency_for_k4 = eval(theta_dependency(linear,theta_i,3))
+		k4_omega = (- (g/l)*theta_dependency_for_k4 - 2*gamma*(omega_i + k3_omega) + alfa_D*np.sin(Omega_D*(t_i + time_step))) * time_step
 		k4_theta = (omega_i + k3_omega) * time_step
 
 		omega_i_plus_1 = omega_i + (k1_omega + 2*k2_omega + 2*k3_omega + k4_omega) / 6
@@ -244,7 +247,6 @@ def RungeKutta_4(theta_0, omega_0,mass,g,l,gamma,alfa_D,Omega_D,time_step,total_
 		ke_i 		= ke_i_plus_1
 	return rk_theta_time, rk_omega_time, rk_PE, rk_KE, rk_TE
 #* .................................................................
-#* Plot angle and angular velocity (RK4)
 rk_theta_time, rk_omega_time, rk_PE, rk_KE, rk_TE = RungeKutta_4(theta_0 	= theta_0,
 																omega_0 	= omega_0,
 																mass 		= mass,
