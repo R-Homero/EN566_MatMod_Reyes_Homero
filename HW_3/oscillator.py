@@ -181,12 +181,7 @@ if PART == '2':
 						theta 	= theta_time[:-1],
 						omega 	= omega_time[:-1],
 						name 	= 'Euler_Cromer')
-		#* Plot energies
-		energy_plot(time=integration_time,
-					kinetic=debug_data['KE'][:-1],
-					potential=debug_data['PE'][:-1],
-					total=debug_data['TE'][:-1],
-					name='Euler_Cromer')
+
 
 #* ==========================================================================================================
 #* Runge-Kutta 4th Order
@@ -270,7 +265,7 @@ def RungeKutta_4(theta_0, omega_0,mass,g,l,gamma,alfa_D,Omega_D,time_step,total_
 		ke_i 		= ke_i_plus_1
 	return rk_theta_time, rk_omega_time, rk_PE, rk_KE, rk_TE
 #* .................................................................
-if PART == '1':
+if PART == '2':
 	print(f'Calculating theta(time) and omega(time) with RK4')
 	print(f'Calculating for:           alfa_D = {alfa_D} rads/s^2')
 	print(f'Driving frequency Omega_D: {Omega_D} s^-1')
@@ -294,13 +289,19 @@ if PART == '1':
 						name 	= 'RK4')
 #* .................................................................
 if PART == '3':
+	#* Plot energies (Euler-Cromer)
+	energy_plot(time 		= integration_time,
+				kinetic 	= debug_data['KE'][:-1],
+				potential 	= debug_data['PE'][:-1],
+				total 		= debug_data['TE'][:-1],
+				name 		= 'Euler_Cromer')
 	#* Plot energies (RK4)
 	print(f'Plotting Energies calculated with RK4 method')
-	energy_plot(time=integration_time,
-				kinetic=rk_KE[:-1],
-				potential=rk_PE[:-1],
-				total=rk_TE[:-1],
-				name='RK4')
+	energy_plot(time 		= integration_time,
+				kinetic 	= rk_KE[:-1],
+				potential 	= rk_PE[:-1],
+				total 		= rk_TE[:-1],
+				name 		= 'RK4')
 elif PART == '4':
 	print(f'\nSwitching numerical solvers to non-linear effects')
 	print(f'Recalculating theta and omega time evolution')
