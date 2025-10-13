@@ -167,8 +167,8 @@ if DEBUG:
 #* ==========================================================================================================
 #* Runge-Kutta 4th Order
 def theta_dependency(linear, theta_i,k_n):
-	print(f'Linear: {linear}, theta: {theta_i:.2e}, k_n: k{k_n}_theta') if DEBUG else None
 	if DEBUG:
+		print(f'Linear: {linear}, theta: {theta_i:.2e}, k_n: k{k_n}_theta')
 		print('-'*45) if k_n ==3 else None
 	if linear:
 		print(f'  Returning linear term') if DEBUG else None
