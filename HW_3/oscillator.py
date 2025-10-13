@@ -14,7 +14,7 @@ l 			= 9.8  #. m
 gamma 		= 0.35 #. s^-1
 alfa_D 		= 0.2 #. rad/s^2
 mass   		= 1.0 	#. kg
-total_time 	= 80 	#. s
+total_time 	= 200 	#. s
 time_step  	= 0.01 	#. s
 omega_0   	= 0.0  	#. rad/s
 theta_0   	= 0.05 	#. degrees
@@ -134,7 +134,6 @@ if DEBUG:
 	plt.cla()
 	plt.clf()
 	plt.close()
-exit()
 #* .................................................................
 #* Plot energies
 plt.figure(2).set_figwidth(5)
@@ -177,60 +176,75 @@ def theta_dependency(linear, theta_i,k_n):
 		elif k_n ==3:
 			return np.sin(theta_i+eval('k'+str(k_n)+'_theta'))
 
-rk_theta_time, rk_omega_time 	= [], []
-rk_PE, rk_KE, rk_TE 			= [], [], []
-linear 							= True
-for t_i in integration_time:
-	if t_i == 0:
-		theta_i 	= theta_0
-		omega_i 	= omega_0
-		pe_i 		= mass*g*l*(theta_i**2)/2
-		ke_i 		= mass*(l*omega_i)**2/2
-		rk_theta_time.append(theta_i)
-		rk_omega_time.append(omega_i)
+
+def RungeKutta_4(theta_0, omega_0,mass,g,l,gamma,alfa_D,Omega_D,time_step,total_time,linear:bool=True):
+	integration_time 				= np.arange(0, total_time+time_step, time_step)
+	rk_theta_time, rk_omega_time 	= [], []
+	rk_PE, rk_KE, rk_TE 			= [], [], []
+	# linear 							= True
+	for t_i in integration_time:
+		if t_i == 0:
+			theta_i 	= theta_0
+			omega_i 	= omega_0
+			pe_i 		= mass*g*l*(theta_i**2)/2
+			ke_i 		= mass*(l*omega_i)**2/2
+			rk_theta_time.append(theta_i)
+			rk_omega_time.append(omega_i)
+			rk_PE.append(pe_i)
+			rk_KE.append(ke_i)
+			rk_TE.append(pe_i+ke_i)
+
+		#. k-equations
+		k1_omega = (- (g/l)*theta_dependency(linear,theta_i,0) - 2*gamma*omega_i + alfa_D*np.sin(Omega_D*t_i)) * time_step
+		k1_theta = omega_i * time_step
+
+		k2_omega = (- (g/l)*theta_dependency(linear,theta_i,1) - 2*gamma*(omega_i + 0.5*k1_omega) + alfa_D*np.sin(Omega_D*(t_i + 0.5*time_step))) * time_step
+		k2_theta = (omega_i + 0.5*k1_omega) * time_step
+
+		k3_omega = (- (g/l)*theta_dependency(linear,theta_i,2) - 2*gamma*(omega_i + 0.5*k2_omega) + alfa_D*np.sin(Omega_D*(t_i + 0.5*time_step))) * time_step
+		k3_theta = (omega_i + 0.5*k2_omega) * time_step
+
+		k4_omega = (- (g/l)*theta_dependency(linear,theta_i,3)) - 2*gamma*(omega_i + k3_omega) + alfa_D*np.sin(Omega_D*(t_i + time_step)) * time_step
+		k4_theta = (omega_i + k3_omega) * time_step
+
+		omega_i_plus_1 = omega_i + (k1_omega + 2*k2_omega + 2*k3_omega + k4_omega) / 6
+		theta_i_plus_1 = theta_i + (k1_theta + 2*k2_theta + 2*k3_theta + k4_theta) / 6
+		#. Check if the angle is in [-pi, pi], otherwise adjust
+		if -np.pi <= theta_i_plus_1 <= np.pi:
+			pass
+		else:
+			if theta_i_plus_1 > np.pi:
+				theta_i_plus_1 -= 2*np.pi
+			elif theta_i_plus_1 < -np.pi:
+				theta_i_plus_1 += 2*np.pi
+		#. Recalculate energies
+		pe_i_plus_1	= pe_i + mass*g*l*(theta_i_plus_1**2)/2
+		ke_i_plus_1	= ke_i + mass*(l*omega_i_plus_1)**2/2
+		#. Store values
+		rk_omega_time.append(omega_i_plus_1)
+		rk_theta_time.append(theta_i_plus_1)
 		rk_PE.append(pe_i)
 		rk_KE.append(ke_i)
 		rk_TE.append(pe_i+ke_i)
-
-	#. k-equations
-	k1_omega = (- (g/l)*theta_dependency(linear,theta_i,0) - 2*gamma*omega_i + alfa_D*np.sin(Omega_D*t_i)) * time_step
-	k1_theta = omega_i * time_step
-
-	k2_omega = (- (g/l)*theta_dependency(linear,theta_i,1) - 2*gamma*(omega_i + 0.5*k1_omega) + alfa_D*np.sin(Omega_D*(t_i + 0.5*time_step))) * time_step
-	k2_theta = (omega_i + 0.5*k1_omega) * time_step
-
-	k3_omega = (- (g/l)*theta_dependency(linear,theta_i,2) - 2*gamma*(omega_i + 0.5*k2_omega) + alfa_D*np.sin(Omega_D*(t_i + 0.5*time_step))) * time_step
-	k3_theta = (omega_i + 0.5*k2_omega) * time_step
-
-	k4_omega = (- (g/l)*theta_dependency(linear,theta_i,3)) - 2*gamma*(omega_i + k3_omega) + alfa_D*np.sin(Omega_D*(t_i + time_step)) * time_step
-	k4_theta = (omega_i + k3_omega) * time_step
-
-	omega_i_plus_1 = omega_i + (k1_omega + 2*k2_omega + 2*k3_omega + k4_omega) / 6
-	theta_i_plus_1 = theta_i + (k1_theta + 2*k2_theta + 2*k3_theta + k4_theta) / 6
-	#. Check if the angle is in [-pi, pi], otherwise adjust
-	if -np.pi <= theta_i_plus_1 <= np.pi:
-		pass
-	else:
-		if theta_i_plus_1 > np.pi:
-			theta_i_plus_1 -= 2*np.pi
-		elif theta_i_plus_1 < -np.pi:
-			theta_i_plus_1 += 2*np.pi
-	#. Recalculate energies
-	pe_i_plus_1	= pe_i + mass*g*l*(theta_i_plus_1**2)/2
-	ke_i_plus_1	= ke_i + mass*(l*omega_i_plus_1)**2/2
-	#. Store values
-	rk_omega_time.append(omega_i_plus_1)
-	rk_theta_time.append(theta_i_plus_1)
-	rk_PE.append(pe_i)
-	rk_KE.append(ke_i)
-	rk_TE.append(pe_i+ke_i)
-	#. Update values for next iteration
-	theta_i 	= theta_i_plus_1
-	omega_i 	= omega_i_plus_1
-	pe_i 		= pe_i_plus_1
-	ke_i 		= ke_i_plus_1
+		#. Update values for next iteration
+		theta_i 	= theta_i_plus_1
+		omega_i 	= omega_i_plus_1
+		pe_i 		= pe_i_plus_1
+		ke_i 		= ke_i_plus_1
+	return rk_theta_time, rk_omega_time, rk_PE, rk_KE, rk_TE
 #* .................................................................
 #* Plot angle and angular velocity (RK4)
+rk_theta_time, rk_omega_time, rk_PE, rk_KE, rk_TE = RungeKutta_4(theta_0 	= theta_0,
+																omega_0 	= omega_0,
+																mass 		= mass,
+																g 			= g,
+																l 			= l,
+																gamma 		= gamma,
+																alfa_D 		= alfa_D,
+																Omega_D 	= Omega_D,
+																time_step 	= time_step,
+																total_time 	= total_time,
+																linear=False)
 y_min 			= min(min(rk_theta_time), min(rk_omega_time)) * 1.1
 y_max 			= max(max(rk_theta_time), max(rk_omega_time)) * 1.1
 plt.figure(3).set_figwidth(5)
