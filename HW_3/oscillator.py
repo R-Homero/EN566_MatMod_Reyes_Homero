@@ -187,7 +187,6 @@ def theta_dependency(linear, theta_i,k_n):
 		elif k_n ==3:
 			return f"np.sin(theta_i+eval('k'+str({k_n})+'_theta'))"
 
-
 def RungeKutta_4(theta_0, omega_0,mass,g,l,gamma,alfa_D,Omega_D,time_step,total_time,linear:bool=True):
 	integration_time 				= np.arange(0, total_time+time_step, time_step)
 	rk_theta_time, rk_omega_time 	= [], []
