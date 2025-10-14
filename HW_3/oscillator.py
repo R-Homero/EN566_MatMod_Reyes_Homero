@@ -386,38 +386,40 @@ elif PART == '5':
 			e_angles_omega.append(euler_omega_rec)
 			rk_angles_time.append(RK4_theta_rec)
 			rk_angles_omega.append(RK4_omega_rec)
-			print(f'    Done')
+			print(f'  - theta_0: {theta_i:.3f} rads. Done')
 		#* Plot angle and angular velocity for Omega_D = sqrt(g/l)
-		for t_i in range(np.shape(e_angles_time)[0]-1):
-			delta_theta = np.array(e_angles_time[t_i]) - np.array(rk_angles_time[t_i+1])
-			theta = np.abs(delta_theta)
-			Lypanov_exponent = np.log(delta_theta[1:-1])/integration_time[1:]
+		for d_i in ['euler','RK4']:
+			if d_i == 'euler':
+				data = e_angles_time
+				name = 'Euler_Cromer'
+			elif d_i == 'RK4':
+				data = rk_angles_time
+				name = 'RK4'
+			for t_i in range(np.shape(data)[0]-1):
+				delta_theta 		= np.array(data[t_i]) - np.array(data[t_i+1])
+				theta 				= np.abs(delta_theta)
+				if t_i == np.shape(data)[0]-2:
+					peaks_values 		= [i for i in theta[:-2] if i > theta[theta.tolist().index(i)-1] and i > theta[theta.tolist().index(i)+1]]
+					peaks_x 			= [integration_time[theta.tolist().index(i)] for i in peaks_values]
+					#? Fit exponential to find Lypanov exponent 
+					params, covariance = curve_fit(negative_exponential, peaks_x, peaks_values,maxfev=50000)
+					print(f'Lypanov_exponent ({name}): -{params[1]:.3f}')
+					fitted_x = np.linspace(min(peaks_x), max(peaks_x), 100)
+					fitted_values = negative_exponential(np.array(fitted_x), *params)
+				#. Figure ......................................................................
+				plt.figure(1)
+				plt.plot(integration_time, theta[:-1],label=f'{angles[t_i]:.3f}')
+				if t_i == np.shape(data)[0]-2:
+					plt.plot(fitted_x, fitted_values, '-', label='Fitted Curve', color='red')
 			plt.figure(1)
-			plt.plot(integration_time, theta[:-1],label=f'{angles[t_i]:.3f}')
-			plt.figure(2)
-			plt.plot(integration_time[1:], Lypanov_exponent,label=f'{angles[t_i]:.3f}')
-		plt.figure(1)
-		plt.xlabel('Time [s]', fontsize=14)
-		plt.yscale('log')
-		plt.legend(frameon=True, edgecolor='black', loc='upper right', title='$\\theta_0$ [rad]', bbox_to_anchor=(1.3, 1))
-		plt.tick_params(axis='both', direction='inout', length=6,top=False, right=True)
-		plt.ylabel('$\\ln(|\\Delta\\theta|)$ [rad]', fontsize=14)
-		plt.title(f'$\\alpha_D$ = {a_i} rads/s$^2$')
-		plt.tight_layout()
-		plt.savefig(f'Pendulum_Euler_Cromer_alfaD_{a_i:.1f}_Part{PART}_theta.pdf')
-		plt.cla()
-		plt.clf()
-		plt.close()
-		plt.figure(2)
-		plt.xlabel('Time [s]', fontsize=14)
-		# plt.yscale('log')
-		plt.legend(frameon=True, edgecolor='black', loc='upper right', title='$\\theta_0$ [rad]', bbox_to_anchor=(1.3, 1))
-		plt.tick_params(axis='both', direction='inout', length=6,top=False, right=True)
-		plt.ylabel('Lypanov Exponent [1/s]', fontsize=14)
-		plt.title(f'$\\alpha_D$ = {a_i} rads/s$^2$')
-		plt.tight_layout()
-		plt.savefig(f'Pendulum_Euler_Cromer_alfaD_{a_i:.1f}_Part{PART}_Lypanov.pdf')
-		plt.cla()
-		plt.clf()
-		plt.close()
+			plt.xlabel('Time [s]', fontsize=14)
+			plt.legend(frameon=True, edgecolor='black', loc='upper right', title='$\\theta_0$ [rad]')
+			plt.tick_params(axis='both', direction='inout', length=6,top=False, right=True)
+			plt.ylabel('$|\\Delta\\theta|$ [rad]', fontsize=14)
+			plt.title(f'$\\alpha_D$ = {a_i} rads/s$^2$')
+			plt.tight_layout()
+			plt.savefig(f'Pendulum_{name}_alfaD_{a_i:.1f}_Part{PART}_theta.pdf')
+			plt.cla()
+			plt.clf()
+			plt.close()
 		print('-'*25)
