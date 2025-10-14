@@ -2,13 +2,17 @@
 # Author: Homero Reyes
 # Date: 2025-09-30
 
-from 	matplotlib 		import pyplot 	as plt
+from 	matplotlib 		import pyplot 		as plt
 from 	scipy.optimize 	import curve_fit
-import 	numpy 							as np
+import 	numpy 								as np
+import 	argparse
 plt.style.use('tableau-colorblind10')
-
+#* Parameters ------
+argparser 			= argparse.ArgumentParser(description='Oscillatory Motion')
+argparser.add_argument('--part', type=str, default='2')
+args 				= argparser.parse_args()
 DEBUG 		= True
-PART 		= '3'
+PART 		= args.part
 print(f'\nRunning Part {PART}\n') if DEBUG else None
 def energy_plot(time,kinetic,potential,total,name):
 	plt.figure(1).set_figwidth(5)
