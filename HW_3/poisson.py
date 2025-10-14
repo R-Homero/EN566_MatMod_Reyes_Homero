@@ -6,8 +6,9 @@ from 	matplotlib import pyplot 	as plt
 import 	numpy 						as np
 import 	subprocess
 import 	time
+from numpy.polynomial import Polynomial
 
-def Jacobi_solver(grid, R, q_plus, q_minus, iteration_steps, conv_threshold,GIF_FIG:bool=False,DEBUG:bool=True):
+def Jacobi_solver(grid, R, q_plus, q_minus, iteration_steps, conv_threshold,GIF_FIG:bool=False,DEBUG:bool=True,alpha:float=1.0):
 	start_jacobi_time 			= time.time()
 	for indx,step in enumerate(range(iteration_steps)):
 		grid_old 				= grid.copy()
