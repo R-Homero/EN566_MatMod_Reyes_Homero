@@ -351,16 +351,15 @@ elif PART == '5':
 	print(f'alfa_D:                    [ 0.2, 0.5, 1.2 ] rads/s^2')
 	print(f'initial angles:            [ 0.005 - 0.010 ] rads')
 	print(f'Driving frequency Omega_D: 0.666 s^-1')
-	print(f'Recalculating theta and omega time evolution')
+	print(f'Recalculating theta time evolution\n')
 	alphas 	= [0.2, 0.5, 1.2]
 	Omega_D = 0.666
-	angles 	= np.arange(0.005, 0.011, 0.001)
+	angles 	= np.arange(5.005, 5.01, 0.001)
 	for a_i in alphas:
 		print(f' alfa_D = {a_i} rads/s^2\n')
 		e_angles_time, e_angles_omega 	= [], []
 		rk_angles_time, rk_angles_omega = [], []
 		for theta_i in angles:
-			print(f'  - theta_0: {theta_i:.3f} rads')
 			euler_theta_rec, euler_omega_rec, _, _, _ = Euler_Cromer(theta_0 = theta_i, 
 																omega_0 	= omega_0,
 																mass 		= mass,
