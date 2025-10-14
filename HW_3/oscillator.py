@@ -290,7 +290,7 @@ if PART in ['2','3']:
 																		l 			= l,
 																		gamma 		= gamma,
 																		alfa_D 		= alfa_D,
-																		Omega_D 	= Omega_D,
+																		Omega_D 	= od_i,
 																		time_step 	= time_step,
 																		total_time 	= total_time,
 																		linear 		= False)
