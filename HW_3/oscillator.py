@@ -203,31 +203,51 @@ Omega_D 	= np.sqrt(g/l) #. rad/s
 # Omega_D 	= omega_0
 integration_time 		= np.arange(0, total_time+time_step, time_step)
 #* ========================================================================================================== 
-#* Euler-Cromer 
-#* .................................................................
-if PART == '2':
-	omega_d_list = [Omega_D*i for i in np.arange(0.1,1.6,0.1)]
-	if DEBUG:
-		print(f'Calculating theta(time) and omega(time) with Euler-Cromer')
+if PART in ['2','3']:
+	print(f'Calculating theta(time) and omega(time) with Euler-Cromer and RK4') if DEBUG else None
+	if PART == '2':
+		omega_d_list = [Omega_D*i for i in np.arange(0.1,1.6,0.1)]
 		print(f'Calculating for: [ 0.1*Omega_D, 1.5*Omega_D ]')
-		print(f'Omega_D:         {Omega_D:.3f} rad/s')
-		debug_data = {'theta':[], 'omega':[], 'PE':[], 'KE':[], 'TE':[]}
-
+	elif PART == '3':
+		Omega_D = Omega_D*0.8
+		omega_d_list = [Omega_D]
+	print(f'Omega_D:         {Omega_D:.3f} rad/s') if DEBUG else None
+	EC_data = {'theta':[], 'omega':[], 'PE':[], 'KE':[], 'TE':[]}
+	RK_data = {'theta':[], 'omega':[], 'PE':[], 'KE':[], 'TE':[]}
 	for od_i in omega_d_list:
-		theta_time, omega_time, PE, KE, TE = Euler_Cromer(theta_0 	= theta_0, 
-														omega_0 	= omega_0,
-														mass 		= mass,
-														g 			= g,
-														l 			= l,
-														gamma 		= gamma,
-														alfa_D 		= alfa_D,
-														Omega_D 	= od_i,
-														time_step 	= time_step,
-														total_time 	= total_time,
-														linear=False)
-		only_positives = [i for i in theta_time if i > 0]
-		peak_values = [i for i in only_positives[1:-2] if i > only_positives[only_positives.index(i)-1] and i > only_positives[only_positives.index(i)+1]]
-		unique_peaks = list(set(peak_values))
+		#* ......................................................................................
+		#* Euler-Cromer 
+		theta_time, omega_time, PE, KE, TE 					= Euler_Cromer(theta_0 	= theta_0, 
+																		omega_0 	= omega_0,
+																		mass 		= mass,
+																		g 			= g,
+																		l 			= l,
+																		gamma 		= gamma,
+																		alfa_D 		= alfa_D,
+																		Omega_D 	= od_i,
+																		time_step 	= time_step,
+																		total_time 	= total_time,
+																		linear 		= False)
+		#* ......................................................................................
+		#* Runge-Kutta 4th Order
+		rk_theta_time, rk_omega_time, rk_PE, rk_KE, rk_TE 	= RungeKutta_4(theta_0 	= theta_0,
+																		omega_0 	= omega_0,
+																		mass 		= mass,
+																		g 			= g,
+																		l 			= l,
+																		gamma 		= gamma,
+																		alfa_D 		= alfa_D,
+																		Omega_D 	= Omega_D,
+																		time_step 	= time_step,
+																		total_time 	= total_time,
+																		linear 		= False)
+		
+		
+		
+		
+		only_positives 	= [i for i in theta_time if i > 0]
+		peak_values 	= [i for i in only_positives[1:-2] if i > only_positives[only_positives.index(i)-1] and i > only_positives[only_positives.index(i)+1]]
+		unique_peaks 	= list(set(peak_values))
 		difference_between_values = np.diff(unique_peaks)
 
 		# from scipy.signal import find_peaks
@@ -253,61 +273,44 @@ if PART == '2':
 		# 	print(f'    Number of peaks: {len(unique_peaks)}') if DEBUG else None
 		# 	print(f'    Difference between peaks: {difference_between_values}') if DEBUG else None
 		# 	print('-'*30)
-		if DEBUG and od_i == Omega_D:
-			debug_data['theta'] 	= theta_time
-			debug_data['omega'] 	= omega_time
-			debug_data['PE'] 		= PE
-			debug_data['KE'] 		= KE
-			debug_data['TE'] 		= TE
-	if DEBUG:
-		theta_time = debug_data['theta']
-		omega_time = debug_data['omega']
+		if od_i == Omega_D:
+			EC_data['theta'] 	= theta_time
+			EC_data['omega'] 	= omega_time
+			EC_data['PE'] 		= PE
+			EC_data['KE'] 		= KE
+			EC_data['TE'] 		= TE
+			RK_data['theta'] 	= rk_theta_time
+			RK_data['omega'] 	= rk_omega_time
+			RK_data['PE'] 		= rk_PE
+			RK_data['KE'] 		= rk_KE
+			RK_data['TE'] 		= rk_TE
+	if PART == '2':
 		#* Plot angle and angular velocity for Omega_D = sqrt(g/l)
 		theta_omega_plot(time 	= integration_time,
-						theta 	= theta_time[:-1],
-						omega 	= omega_time[:-1],
+						theta 	= EC_data['theta'][:-1],
+						omega 	= EC_data['omega'][:-1],
 						name 	= 'Euler_Cromer')
-
-
+		#* Plot angle and angular velocity (RK4)
+		thetha_omega_plot(time 	= integration_time,
+						theta 	= RK_data['theta'][:-1],
+						omega 	= RK_data['omega'][:-1],
+						name 	= 'RK4') 
+	elif PART == '3':
+		#* Plot energies (Euler-Cromer)
+		print(f'Plotting Energies calculated with Euler-Cromer method') if DEBUG else None
+		energy_plot(time 		= integration_time,
+				kinetic 		= EC_data['KE'][:-1],
+				potential 		= EC_data['PE'][:-1],
+				total 			= EC_data['TE'][:-1],
+				name 			= 'Euler_Cromer')
+		#* Plot energies (RK4)
+		print(f'Plotting Energies calculated with RK4 method') if DEBUG else None
+		energy_plot(time 		= integration_time,
+					kinetic 	= RK_data['KE'][:-1],
+					potential 	= RK_data['PE'][:-1],
+					total 		= RK_data['TE'][:-1],
+					name 		= 'RK4')
 #* ==========================================================================================================
-#* Runge-Kutta 4th Order
-#* .................................................................
-if PART == '2':
-	Omega_D = Omega_D*0.8
-	print(f'Calculating theta(time) and omega(time) with RK4')
-	print(f'Calculating for:           alfa_D = {alfa_D} rads/s^2')
-	print(f'Driving frequency Omega_D: {Omega_D:.3f} s^-1')
-	rk_theta_time, rk_omega_time, rk_PE, rk_KE, rk_TE = RungeKutta_4(theta_0 	= theta_0,
-																	omega_0 	= omega_0,
-																	mass 		= mass,
-																	g 			= g,
-																	l 			= l,
-																	gamma 		= gamma,
-																	alfa_D 		= alfa_D,
-																	Omega_D 	= Omega_D,
-																	time_step 	= time_step,
-																	total_time 	= total_time,
-																	linear=False)
-	#* Plot angle and angular velocity (RK4)
-	theta_omega_plot(time 	= integration_time,
-					theta 	= rk_theta_time[:-1],
-					omega 	= rk_omega_time[:-1],
-					name 	= 'RK4')
-#* .................................................................
-if PART == '3':
-	#* Plot energies (Euler-Cromer)
-	energy_plot(time 		= integration_time,
-				kinetic 	= debug_data['KE'][:-1],
-				potential 	= debug_data['PE'][:-1],
-				total 		= debug_data['TE'][:-1],
-				name 		= 'Euler_Cromer')
-	#* Plot energies (RK4)
-	print(f'Plotting Energies calculated with RK4 method')
-	energy_plot(time 		= integration_time,
-				kinetic 	= rk_KE[:-1],
-				potential 	= rk_PE[:-1],
-				total 		= rk_TE[:-1],
-				name 		= 'RK4')
 elif PART == '4':
 	Omega_D = Omega_D*0.8
 	if DEBUG:
