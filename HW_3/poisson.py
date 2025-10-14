@@ -211,7 +211,6 @@ if PART in ['1','2']:
 		if PART == '2':
 			iter_needed.append(iterations_convergence)
 		print('-'*40) if DEBUG else None
-	print(f'Equipotential lines plotted:   {number_of_lines}') if DEBUG else None
 	if GIF_FIG:
 		print(f'\nCreating equipotential.gif') if DEBUG else None
 		frame_time 		= 0.5  				#. seconds per frame
