@@ -60,6 +60,31 @@ def theta_omega_plot(time,theta,omega,name):
 	plt.clf()
 	plt.close()
 
+def fit_shift_plot(time,theta,amplitude,amplitude_half,Omega_D,fit_curve,indexes,name,closeup:bool=False):
+	min_range_left_index = indexes[0]
+	min_range_right_index= indexes[1]
+	index_amplitude 	 = indexes[2]
+	plt.figure(1).set_figwidth(4.5)
+	plt.plot(time, amplitude*np.sin(Omega_D*time),label='Asin($\Omega_D$t)')
+	plt.plot(time, theta[:-1], label=f'Calculated',alpha=0.9,linewidth=1.6)
+	plt.plot(time, fitted_curve, linestyle='dotted', label='Fitted Curve',color = 'k',linewidth=2.2)
+	plt.plot(time[min_range_left_index], theta[min_range_left_index], 'o', color='red', label='FWHM Points')
+	plt.plot(time[min_range_right_index], theta[min_range_right_index], 'o', color='red')
+	plt.plot(time[index_amplitude], theta[index_amplitude], 'o', color='green', label='Max Amplitude')
+	plt.axhline(y=amplitude_half, color='gray', linestyle='--', label='Amplitude/2')
+	plt.xlabel('Time [s]', fontsize=14)
+	plt.ylabel('$\\theta$ [rad]', fontsize=14)
+	if closeup:
+		plt.xlim(time[min_range_left_index-30],time[min_range_right_index+30])
+		plt.legend(frameon=True, edgecolor='black', loc='lower right', framealpha=1, fontsize=10)
+	plt.title(f'$\\Omega_D$= {od_i:.3f} rad/s. A={amplitude:.3f} rad')
+	plt.tick_params(axis='both', direction='inout', length=6,top=False, right=True,labelsize=12)
+	plt.tight_layout()
+	plt.savefig(f'Pendulum_Amplitude_Fits_{name}.pdf')
+	plt.cla()
+	plt.clf()
+	plt.close()
+
 def theta_dependency(linear, theta_i,k_n):
 	# if DEBUG:
 	# 	print(f'Linear: {linear}, theta: {theta_i:.2e}, k_n: k{k_n}_theta')
@@ -142,6 +167,9 @@ def RungeKutta_4(theta_0, omega_0,mass,g,l,gamma,alfa_D,Omega_D,time_step,total_
 
 def negative_exponential(x, a, b):
 	return a * np.exp(-b * x)
+
+def driving_force_fit(t, a, omega, phi):
+				return a * np.sin(omega * t + phi)
 
 def Euler_Cromer(theta_0, omega_0,mass,g,l,gamma,alfa_D,Omega_D,time_step,total_time,linear:bool=True):
 	theta_time, omega_time 	= [], []
