@@ -8,7 +8,8 @@ import 	numpy 							as np
 plt.style.use('tableau-colorblind10')
 
 DEBUG 		= True
-PART 		= '5'
+PART 		= '3'
+print(f'\nRunning Part {PART}\n') if DEBUG else None
 def energy_plot(time,kinetic,potential,total,name):
 	plt.figure(1).set_figwidth(5)
 	plt.plot(time, potential, label='Potential',)
@@ -20,7 +21,7 @@ def energy_plot(time,kinetic,potential,total,name):
 	plt.ylabel('Energy [J]', fontsize=14)
 	plt.title('Energies in simple pendulum')
 	plt.tick_params(axis='both', direction='inout', length=6,top=True, right=True,labelsize=12)
-	plt.legend(frameon=True, edgecolor='black', loc='upper right')
+	plt.legend(frameon=True, edgecolor='black', loc='upper left')
 	plt.tight_layout()
 	plt.savefig(f'Pendulum_Energies_{name}.pdf')
 	plt.cla()
