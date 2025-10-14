@@ -221,28 +221,33 @@ l 			= 9.8  #. m
 gamma 		= 0.35 #. s^-1
 alfa_D 		= 0.2 #. rad/s^2
 mass   		= 1.0 	#. kg
-total_time 	= 200 	#. s
+total_time 	= 100 	#. s
 time_step  	= 0.01 	#. s
 omega_0   	= 0.0  	#. rad/s
 theta_0   	= 0.05 	#. degrees
 theta_0   	= np.radians(theta_0) #. rad
 Omega_D 	= np.sqrt((g/l)-(2*gamma**2)) #. rad/s
-Omega_D 	= np.sqrt(g/l) #. rad/s
-# Omega_D 	= omega_0
+# Omega_D 	= np.sqrt(g/l) #. rad/s
 integration_time 		= np.arange(0, total_time+time_step, time_step)
 #* ========================================================================================================== 
 if PART in ['2','3']:
 	print(f'Calculating theta(time) and omega(time) with Euler-Cromer and RK4') if DEBUG else None
-	if PART == '2':
-		omega_d_list = [Omega_D*i for i in np.arange(0.1,1.6,0.1)]
-		print(f'Calculating for: [ 0.1*Omega_D, 1.5*Omega_D ]')
-	elif PART == '3':
+	if PART == '3':
 		Omega_D = Omega_D*0.8
 		omega_d_list = [Omega_D]
-	print(f'Omega_D:         {Omega_D:.3f} rad/s') if DEBUG else None
+		print(f'Omega_D:         {Omega_D:.3f} rad/s') if DEBUG else None
+	elif PART == '2':
+		omega_d_list 				= [Omega_D*i for i in np.arange(0.5,1.6,0.1)]
+		omega_d_list.append(Omega_D)
+		amplitud_data, phase_data 	= [], []
+		if DEBUG:
+			print(f'alfa_D:          {alfa_D} rads/s^2')
+			print(f'Omega_D:         {Omega_D:.3f} rad/s')
+			print(f'Calculating for: [ 0.1*Omega_D, 1.5*Omega_D ]')
+			print(f'Starting numerical calculations')
 	EC_data = {'theta':[], 'omega':[], 'PE':[], 'KE':[], 'TE':[]}
 	RK_data = {'theta':[], 'omega':[], 'PE':[], 'KE':[], 'TE':[]}
-	for od_i in omega_d_list:
+	for indx,od_i in enumerate(omega_d_list):
 		#* ......................................................................................
 		#* Euler-Cromer 
 		theta_time, omega_time, PE, KE, TE 					= Euler_Cromer(theta_0 	= theta_0, 
@@ -269,49 +274,107 @@ if PART in ['2','3']:
 																		time_step 	= time_step,
 																		total_time 	= total_time,
 																		linear 		= False)
-		
-		
-		
-		
-		only_positives 	= [i for i in theta_time if i > 0]
-		peak_values 	= [i for i in only_positives[1:-2] if i > only_positives[only_positives.index(i)-1] and i > only_positives[only_positives.index(i)+1]]
-		unique_peaks 	= list(set(peak_values))
-		difference_between_values = np.diff(unique_peaks)
-
-		# from scipy.signal import find_peaks
-		# peaks, _ = find_peaks(theta_time)
-		# peaks = [i for i in peaks]
-		# print(peaks)
-		# for i in peaks:
-		# 	print(f'Amplitude at peak {i}: {theta_time[i]:.3f} rad') if DEBUG else None
-		# peak_amplitudes = theta_time[peaks]
-		# # Step 2: (Optional) Focus on steady-state
-		# # Define the transient period
-		# transient_period = 5  # Ignore data before t=5 for steady-state analysis
-		# steady_state_peaks = peaks[integration_time[peaks] > transient_period]
-		# steady_state_amplitudes = theta_time[steady_state_peaks]
-
-
-
-		# if DEBUG:
-		# 	print(f'  Omega_D = {od_i:.3f} rad/s')
-		# 	print(f'    theta_time length: {len(theta_time)}')
-		# 	print(f'    omega_time length: {len(omega_time)}')
-		# 	# print(f'Peak values: {unique_peaks}') if DEBUG else None
-		# 	print(f'    Number of peaks: {len(unique_peaks)}') if DEBUG else None
-		# 	print(f'    Difference between peaks: {difference_between_values}') if DEBUG else None
-		# 	print('-'*30)
-		if od_i == Omega_D:
-			EC_data['theta'] 	= theta_time
-			EC_data['omega'] 	= omega_time
-			EC_data['PE'] 		= PE
-			EC_data['KE'] 		= KE
-			EC_data['TE'] 		= TE
-			RK_data['theta'] 	= rk_theta_time
-			RK_data['omega'] 	= rk_omega_time
-			RK_data['PE'] 		= rk_PE
-			RK_data['KE'] 		= rk_KE
-			RK_data['TE'] 		= rk_TE
+		if PART == '2':
+			print(f'    - Omega_D = {od_i:.3f} rad/s') if DEBUG else None
+			#. Euler_Cromer ......................................................................................
+			only_positives 			= [i for i in theta_time if i > 0]
+			second_half 			= only_positives[len(only_positives)//2:]
+			third_quarter 			= only_positives[len(only_positives)//2: 3*len(only_positives)//4]
+			amplitude 				= max(third_quarter)
+			amplitud_data.append(amplitude)
+			index_amplitude 		= theta_time.index(amplitude)
+			#? Fit sine to find phase shift 
+			initial_guess			= [amplitude, Omega_D, 0]
+			params, _ 				= curve_fit(driving_force_fit, integration_time,  theta_time[:-1], p0=initial_guess)
+			a_fit, omega_fit, phi_shift = params
+			phase_data.append(phi_shift)
+			#? FWHM 
+			amplitude_half 			= amplitude / 2
+			range_right 			= abs(np.array(theta_time[index_amplitude:index_amplitude+300]) - amplitude_half)
+			range_left 				= abs(np.array(theta_time[index_amplitude-300:index_amplitude]) - amplitude_half)
+			min_range_right_index 	= np.argmin(range_right[1:]) + index_amplitude
+			min_range_left_index 	= np.argmin(range_left[:-1]) + index_amplitude - 300 #np.argmin(range_left[:-1])
+			FWHM 					= abs(theta_time[min_range_right_index] - theta_time[min_range_left_index])
+			if DEBUG:
+				print(f'          Euler_Cromer')
+				print(f'            Amplitude:   {amplitude:.3f} rad')
+				print(f'            Phase shift: {phi_shift:.3f} rad')
+				print(f'            Amplitude/2: {amplitude_half:.3f} rad')
+				print(f'            FWHM:        {FWHM:.5f} rad')
+			fitted_curve 				= driving_force_fit(integration_time, a_fit, omega_fit, phi_shift)
+			fit_shift_plot(time 		= integration_time,
+						theta 			= theta_time,
+						amplitude 		= amplitude,
+						amplitude_half 	= amplitude_half,
+						Omega_D 		= Omega_D,
+						fit_curve 		= fitted_curve,
+						indexes 		= [min_range_left_index,min_range_right_index,index_amplitude],
+						name 			= f'{indx}_EC',
+						closeup 		= True)
+			#. RK4 ..............................................................................................
+			only_positives 			= [i for i in rk_theta_time if i > 0]
+			second_half 			= only_positives[len(only_positives)//2:]
+			third_quarter 			= only_positives[len(only_positives)//2: 3*len(only_positives)//4]
+			amplitude 				= max(third_quarter)
+			index_amplitude 		= rk_theta_time.index(amplitude)
+			#? Fit sine to find phase shift
+			initial_guess			= [amplitude, Omega_D, 0]
+			params, _ 				= curve_fit(driving_force_fit, integration_time,  rk_theta_time[:-1], p0=initial_guess)
+			a_fit, omega_fit, phi_shift = params
+			#? FWHM
+			amplitude_half 			= amplitude / 2
+			range_right 			= abs(np.array(rk_theta_time[index_amplitude:index_amplitude+300]) - amplitude_half)
+			range_left 				= abs(np.array(rk_theta_time[index_amplitude-300:index_amplitude]) - amplitude_half)
+			min_range_right_index 	= np.argmin(range_right[1:]) + index_amplitude
+			min_range_left_index 	= np.argmin(range_left[:-1]) + index_amplitude - 300 #np.argmin(range_left[:-1])
+			FWHM 					= abs(rk_theta_time[min_range_right_index] - rk_theta_time[min_range_left_index])
+			if DEBUG:
+				print(f'          ..........................')
+				print(f'          RK4')
+				print(f'            Amplitude:   {amplitude:.3f} rad')
+				print(f'            Phase shift: {phi_shift:.3f} rad')
+				print(f'            Amplitude/2: {amplitude_half:.3f} rad')
+				print(f'            FWHM:        {FWHM:.5f} rad')
+			fitted_curve 				= driving_force_fit(integration_time, a_fit, omega_fit, phi_shift)
+			fit_shift_plot(time 		= integration_time,
+						theta 			= rk_theta_time,
+						amplitude 		= amplitude,
+						amplitude_half 	= amplitude_half,
+						Omega_D 		= Omega_D,
+						fit_curve 		= fitted_curve,
+						indexes 		= [min_range_left_index,min_range_right_index,index_amplitude],
+						name 			= f'{indx}_RK4',
+						closeup 		= True)
+			if od_i == Omega_D:
+				fitted_curve 			= driving_force_fit(integration_time, a_fit, omega_fit, phi_shift)
+				fit_shift_plot(time 	= integration_time,
+						theta 			= theta_time,
+						amplitude 		= amplitude,
+						amplitude_half 	= amplitude_half,
+						Omega_D 		= Omega_D,
+						fit_curve 		= fitted_curve,
+						indexes 		= [min_range_left_index,min_range_right_index,index_amplitude],
+						name 			= f'Resonance_EC',
+						closeup 		= False)
+				fit_shift_plot(time 	= integration_time,
+						theta 			= rk_theta_time,
+						amplitude 		= amplitude,
+						amplitude_half 	= amplitude_half,
+						Omega_D 		= Omega_D,
+						fit_curve 		= fitted_curve,
+						indexes 		= [min_range_left_index,min_range_right_index,index_amplitude],
+						name 			= f'Resonance_RK4',
+						closeup 		= False)
+				EC_data['theta'] 	= theta_time
+				EC_data['omega'] 	= omega_time
+				EC_data['PE'] 		= PE
+				EC_data['KE'] 		= KE
+				EC_data['TE'] 		= TE
+				RK_data['theta'] 	= rk_theta_time
+				RK_data['omega'] 	= rk_omega_time
+				RK_data['PE'] 		= rk_PE
+				RK_data['KE'] 		= rk_KE
+				RK_data['TE'] 		= rk_TE
 	if PART == '2':
 		#* Plot angle and angular velocity for Omega_D = sqrt(g/l)
 		theta_omega_plot(time 	= integration_time,
@@ -319,10 +382,28 @@ if PART in ['2','3']:
 						omega 	= EC_data['omega'][:-1],
 						name 	= 'Euler_Cromer')
 		#* Plot angle and angular velocity (RK4)
-		thetha_omega_plot(time 	= integration_time,
+		theta_omega_plot(time 	= integration_time,
 						theta 	= RK_data['theta'][:-1],
 						omega 	= RK_data['omega'][:-1],
 						name 	= 'RK4') 
+		#* Plot Amplitude vs Omega_D
+		plt.figure(1).subplots(1,2)
+		plt.subplot(1,2,1)
+		plt.plot(omega_d_list, amplitud_data, marker='^', linestyle='dashed', label=r'$\theta_0$', markersize=6,mec='black',linewidth=1.2)
+		plt.xlabel('$\\Omega_D$ [rad/s]', fontsize=14)
+		plt.ylabel('Amplitude $\\theta$ [rad]', fontsize=14)
+		plt.tick_params(axis='both', direction='inout', length=6,top=False, right=False,labelsize=12)
+		plt.subplot(1,2,2)
+		plt.plot(omega_d_list, phase_data, label=r'$\phi$', marker='o', linestyle='dashed',markersize=6,mec='black',linewidth=1.2,color='C1')
+		plt.xlabel('$\\Omega_D$ [rad/s]', fontsize=14)
+		plt.ylabel('Phase shift $\phi$', fontsize=14)
+		plt.tick_params(axis='both', direction='inout', length=6,top=False, right=False,labelsize=12)
+		plt.suptitle('Amplitude/Phase shift vs Driving Frequency')
+		plt.tight_layout()
+		plt.savefig(f'Pendulum_Amplitude_vs_OmegaD.pdf')
+		plt.cla()
+		plt.clf()
+		plt.close()
 	elif PART == '3':
 		#* Plot energies (Euler-Cromer)
 		print(f'Plotting Energies calculated with Euler-Cromer method') if DEBUG else None
@@ -437,7 +518,7 @@ elif PART == '5':
 					peaks_values 		= [i for i in theta[:-2] if i > theta[theta.tolist().index(i)-1] and i > theta[theta.tolist().index(i)+1]]
 					peaks_x 			= [integration_time[theta.tolist().index(i)] for i in peaks_values]
 					#? Fit exponential to find Lypanov exponent 
-					params, covariance = curve_fit(negative_exponential, peaks_x, peaks_values,maxfev=50000)
+					params, _ 			= curve_fit(negative_exponential, peaks_x, peaks_values,maxfev=50000)
 					print(f'Lypanov_exponent ({name}): -{params[1]:.3f}')
 					fitted_x = np.linspace(min(peaks_x), max(peaks_x), 100)
 					fitted_values = negative_exponential(np.array(fitted_x), *params)
