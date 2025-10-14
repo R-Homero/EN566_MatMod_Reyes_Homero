@@ -29,8 +29,8 @@ def energy_plot(time,kinetic,potential,total,name):
 
 def theta_omega_plot(time,theta,omega,name):
 	#* Plot angle and angular velocity for Omega_D = sqrt(g/l)
-	y_min 			= min(min(theta_time), min(omega_time)) * 1.1
-	y_max 			= max(max(theta_time), max(omega_time)) * 1.1
+	y_min 			= min(min(theta), min(omega)) * 1.1
+	y_max 			= max(max(theta), max(omega)) * 1.1
 
 	plt.figure(1).set_figwidth(5)
 	plt.plot(time, theta, color='C0',)
