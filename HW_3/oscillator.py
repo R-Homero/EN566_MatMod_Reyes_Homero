@@ -2,8 +2,9 @@
 # Author: Homero Reyes
 # Date: 2025-09-30
 
-from 	matplotlib import pyplot 	as plt
-import 	numpy 						as np
+from 	matplotlib 		import pyplot 	as plt
+from 	scipy.optimize 	import curve_fit
+import 	numpy 							as np
 plt.style.use('tableau-colorblind10')
 
 DEBUG 		= True
