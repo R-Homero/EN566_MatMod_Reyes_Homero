@@ -85,6 +85,25 @@ def fit_shift_plot(time,theta,amplitude,amplitude_half,Omega_D,fit_curve,indexes
 	plt.clf()
 	plt.close()
 
+def amplitude_shift_plot(omega,amplitud,phase,name):
+	plt.figure(1).subplots(1,2)
+	plt.subplot(1,2,1)
+	plt.plot(omega, amplitud, marker='^', linestyle='dashed', label=r'$\theta_0$', markersize=6,mec='black',linewidth=1.2)
+	plt.xlabel('$\\Omega_D$ [rad/s]', fontsize=14)
+	plt.ylabel('Amplitude $\\theta$ [rad]', fontsize=14)
+	plt.tick_params(axis='both', direction='inout', length=6,top=False, right=False,labelsize=12)
+	plt.subplot(1,2,2)
+	plt.plot(omega, phase, label=r'$\phi$', marker='o', linestyle='dashed',markersize=6,mec='black',linewidth=1.2,color='C1')
+	plt.xlabel('$\\Omega_D$ [rad/s]', fontsize=14)
+	plt.ylabel('Phase shift $\phi$', fontsize=14)
+	plt.tick_params(axis='both', direction='inout', length=6,top=False, right=False,labelsize=12)
+	plt.suptitle('Amplitude/Phase shift vs Driving Frequency')
+	plt.tight_layout()
+	plt.savefig(f'Pendulum_Amplitude_vs_OmegaD_{name}.pdf')
+	plt.cla()
+	plt.clf()
+	plt.close()
+
 def theta_dependency(linear, theta_i,k_n):
 	# if DEBUG:
 	# 	print(f'Linear: {linear}, theta: {theta_i:.2e}, k_n: k{k_n}_theta')
@@ -237,9 +256,10 @@ if PART in ['2','3']:
 		omega_d_list = [Omega_D]
 		print(f'Omega_D:         {Omega_D:.3f} rad/s') if DEBUG else None
 	elif PART == '2':
-		omega_d_list 				= [Omega_D*i for i in np.arange(0.5,1.6,0.1)]
+		omega_d_list 					= [Omega_D*i for i in np.arange(0.5,1.6,0.1)]
 		omega_d_list.append(Omega_D)
-		amplitud_data, phase_data 	= [], []
+		amplitud_data, phase_data 		= [], []
+		amplitud_data_rk, phase_data_rk = [], []
 		if DEBUG:
 			print(f'alfa_D:          {alfa_D} rads/s^2')
 			print(f'Omega_D:         {Omega_D:.3f} rad/s')
@@ -316,11 +336,13 @@ if PART in ['2','3']:
 			second_half 			= only_positives[len(only_positives)//2:]
 			third_quarter 			= only_positives[len(only_positives)//2: 3*len(only_positives)//4]
 			amplitude 				= max(third_quarter)
+			amplitud_data_rk.append(amplitude)
 			index_amplitude 		= rk_theta_time.index(amplitude)
 			#? Fit sine to find phase shift
 			initial_guess			= [amplitude, Omega_D, 0]
 			params, _ 				= curve_fit(driving_force_fit, integration_time,  rk_theta_time[:-1], p0=initial_guess)
 			a_fit, omega_fit, phi_shift = params
+			phase_data_rk.append(phi_shift)
 			#? FWHM
 			amplitude_half 			= amplitude / 2
 			range_right 			= abs(np.array(rk_theta_time[index_amplitude:index_amplitude+300]) - amplitude_half)
@@ -387,23 +409,8 @@ if PART in ['2','3']:
 						omega 	= RK_data['omega'][:-1],
 						name 	= 'RK4') 
 		#* Plot Amplitude vs Omega_D
-		plt.figure(1).subplots(1,2)
-		plt.subplot(1,2,1)
-		plt.plot(omega_d_list, amplitud_data, marker='^', linestyle='dashed', label=r'$\theta_0$', markersize=6,mec='black',linewidth=1.2)
-		plt.xlabel('$\\Omega_D$ [rad/s]', fontsize=14)
-		plt.ylabel('Amplitude $\\theta$ [rad]', fontsize=14)
-		plt.tick_params(axis='both', direction='inout', length=6,top=False, right=False,labelsize=12)
-		plt.subplot(1,2,2)
-		plt.plot(omega_d_list, phase_data, label=r'$\phi$', marker='o', linestyle='dashed',markersize=6,mec='black',linewidth=1.2,color='C1')
-		plt.xlabel('$\\Omega_D$ [rad/s]', fontsize=14)
-		plt.ylabel('Phase shift $\phi$', fontsize=14)
-		plt.tick_params(axis='both', direction='inout', length=6,top=False, right=False,labelsize=12)
-		plt.suptitle('Amplitude/Phase shift vs Driving Frequency')
-		plt.tight_layout()
-		plt.savefig(f'Pendulum_Amplitude_vs_OmegaD.pdf')
-		plt.cla()
-		plt.clf()
-		plt.close()
+		amplitude_shift_plot(omega=omega_d_list[:-1],amplitud=amplitud_data[:-1],phase=phase_data[:-1],name='Euler_Cromer')
+		amplitude_shift_plot(omega=omega_d_list[:-1],amplitud=amplitud_data_rk[:-1],phase=phase_data_rk[:-1],name='RK4')
 	elif PART == '3':
 		#* Plot energies (Euler-Cromer)
 		print(f'Plotting Energies calculated with Euler-Cromer method') if DEBUG else None
