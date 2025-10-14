@@ -287,13 +287,11 @@ if PART == '2':
 																	time_step 	= time_step,
 																	total_time 	= total_time,
 																	linear=False)
-	# y_min 			= min(min(rk_theta_time), min(rk_omega_time)) * 1.1
-	# y_max 			= max(max(rk_theta_time), max(rk_omega_time)) * 1.1
 	#* Plot angle and angular velocity (RK4)
 	theta_omega_plot(time 	= integration_time,
-						theta 	= rk_theta_time[:-1],
-						omega 	= rk_omega_time[:-1],
-						name 	= 'RK4')
+					theta 	= rk_theta_time[:-1],
+					omega 	= rk_omega_time[:-1],
+					name 	= 'RK4')
 #* .................................................................
 if PART == '3':
 	#* Plot energies (Euler-Cromer)
