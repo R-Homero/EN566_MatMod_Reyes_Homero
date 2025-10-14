@@ -265,6 +265,9 @@ def RungeKutta_4(theta_0, omega_0,mass,g,l,gamma,alfa_D,Omega_D,time_step,total_
 		pe_i 		= pe_i_plus_1
 		ke_i 		= ke_i_plus_1
 	return rk_theta_time, rk_omega_time, rk_PE, rk_KE, rk_TE
+
+def negative_exponential(x, a, b):
+	return a * np.exp(-b * x)
 #* .................................................................
 if PART == '2':
 	print(f'Calculating theta(time) and omega(time) with RK4')
