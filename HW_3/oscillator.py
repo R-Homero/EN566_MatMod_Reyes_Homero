@@ -307,10 +307,12 @@ if PART == '3':
 				total 		= rk_TE[:-1],
 				name 		= 'RK4')
 elif PART == '4':
-	print(f'\nSwitching numerical solvers to non-linear effects')
-	print(f'Recalculating theta and omega time evolution')
-	print(f'Calculating for alfa_D = [ {alfa_D}, 1.2 ] rads/s^2')
-	print(f'Driving frequency Omega_D: {Omega_D} s^-1')
+	Omega_D = Omega_D*0.8
+	if DEBUG:
+		print(f'\nSwitching numerical solvers to non-linear effects')
+		print(f'Recalculating theta and omega time evolution')
+		print(f'Calculating for alfa_D = [ {alfa_D}, 1.2 ] rads/s^2')
+		print(f'Driving frequency Omega_D: {Omega_D:.3f} s^-1')
 	alphas = [alfa_D, 1.2]
 	for a_i in alphas:
 		euler_theta_rec, euler_omega_rec, _, _, _ = Euler_Cromer(theta_0 = theta_0, 
