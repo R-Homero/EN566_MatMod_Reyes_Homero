@@ -271,3 +271,89 @@ if PART in ['1','2']:
 		plt.yticks(fontsize=10)
 		plt.tight_layout()
 		plt.savefig('Iterations_vs_Threshold_1.pdf')
+elif PART == '3':
+	grid_separations 	= [0.06,0.1,0.2,0.3,0.6]
+	separations_string 	= ', '.join([f'{x:.2f}' for x in grid_separations])
+	print(f'Calculating for grid point inter-separations: [{separations_string}]') if DEBUG else None
+	print(f'Launching algorithm for max {iteration_steps} iterations\n') if DEBUG else None
+	iter_needed		= {'Gpoints':[], 'Iterations_Jacobi':[], 'Iterations_SOM':[]}
+	
+	for sep_i,gs_i in enumerate(grid_separations):
+		delta_grid 		= gs_i
+		points_per_axis = np.arange(-R*1, R*1, delta_grid)
+		grid_coordinates, center_coordinates, q_plus_coordinates, q_minus_coordinates 	= initialize_grid(points_per_axis, Q_over_epsilon_0)
+		
+		grid_points_i = grid_coordinates.shape[0] * grid_coordinates.shape[1]
+		iter_needed['Gpoints'].append(grid_points_i)
+		if DEBUG:
+			print(f'Convergence threshold:        {conv_threshold:.1e}')
+			print(f'Grid separation:              {gs_i:.2f}')
+			print(f'Grid points per axis:         {grid_coordinates.shape[0]}')
+			print(f'Grid initialized with shape:  {grid_coordinates.shape}')
+			print(f'Grid points:                  {grid_points_i}')
+			print(f'Charge location')
+			print(f'\t+q: {[f"{float(x):.2f}" for x in q_plus_coordinates]}')
+			print(f'\t-q: {[f"{float(x):.2f}" for x in q_minus_coordinates]}')
+			print('. '*20)
+			print(f'Method:                        Jacobi\n')
+		# ? Run Euler-Cromer solver
+		Jacobi_coordinates, Delta_V_Jacobi, iterations_convergence_Jacobi = Jacobi_solver(grid = grid_coordinates.copy(),
+															R 				= R,
+															q_plus 			= q_plus_coordinates,
+															q_minus 		= q_minus_coordinates,
+															iteration_steps = iteration_steps,
+															conv_threshold 	= conv_threshold,
+															GIF_FIG 		= False,
+															DEBUG 			= DEBUG,)
+		iter_needed['Iterations_Jacobi'].append(iterations_convergence_Jacobi)
+		# ? Run SOM solver
+		print('. '*20) if DEBUG else None
+		print(f'Method:                        SOM\n') if DEBUG else None
+		SOM_coordinates, Delta_V_SOM, iterations_convergence_SOM = SOM_solver(grid = grid_coordinates.copy(),
+															R 				= R,
+															q_plus 			= q_plus_coordinates,
+															q_minus 		= q_minus_coordinates,
+															iteration_steps = iteration_steps,
+															conv_threshold 	= conv_threshold,
+															GIF_FIG 		= GIF_FIG,
+															DEBUG 			= DEBUG,
+															alpha 			= 1.5)
+		iter_needed['Iterations_SOM'].append(iterations_convergence_SOM)
+		if DEBUG:
+			print('-'*40)
+			if sep_i == len(grid_separations) - 1:
+				print('-'*40)
+	
+	# Values obtained running PART=='3':
+	# iter_needed["Gpoints"] 				= [111556, 40000, 10000, 4489, 1156] 	# Grid points tested
+	# iter_needed['Iterations_Jacobi'] 	= [100000, 47527, 13827, 6663, 1875] 	# Iterations Jacobi
+	# iter_needed['Iterations_SOM'] 	 	= [43768,17697, 5055, 2410, 659] 		#I terations SOM
+	if DEBUG:
+		print(f'\nGrid points tested:           {iter_needed["Gpoints"]}')
+		print(f'Iterations Jacobi:            {iter_needed["Iterations_Jacobi"]}')
+		print(f'Iterations SOM:               {iter_needed["Iterations_SOM"]}')
+	exit()
+	plt.figure(6).set_figwidth(4.5)
+	#. Fit
+	values_for_fit		= np.linspace(min(iter_needed['Gpoints']), max(iter_needed['Gpoints']), 100)
+	#. Jacobi
+	coeff_Jacobi 		= Polynomial.fit(iter_needed['Gpoints'], iter_needed['Iterations_Jacobi'], 2).convert().coef
+	fit_convergence_J 	= np.polyval(coeff_Jacobi[::-1], values_for_fit)
+	plt.plot(values_for_fit, fit_convergence_J, color='g', alpha=0.45)
+	#. SOM
+	coeff_SOM 			= Polynomial.fit(iter_needed['Gpoints'], iter_needed['Iterations_SOM'], 1).convert().coef
+	fit_convergence_SOM = np.polyval(coeff_SOM[::-1], values_for_fit)
+	plt.plot(values_for_fit, fit_convergence_SOM, color='r', alpha=0.45)
+	plt.plot(iter_needed['Gpoints'], iter_needed['Iterations_Jacobi'], marker='^', markersize=6,linestyle='none',linewidth=1.2,label='Jacobi',mec='black')
+	plt.plot(iter_needed['Gpoints'], iter_needed['Iterations_SOM'], marker='o', markersize=6,linestyle='none',linewidth=1.2,label='SOM',mec='black')
+
+	plt.legend()
+	plt.xlabel(r'Grid points [$N_{points}$]', fontsize=12)
+	plt.ylabel(r'$N_{iter}$', fontsize=12)
+	plt.title('Iterations for convergence', fontsize=14)
+	plt.legend(frameon=True,framealpha=1,edgecolor='black',fontsize=10)
+	plt.tick_params(axis='both', direction='inout', length=6, right=True)
+	plt.xticks(fontsize=10)
+	plt.yticks(fontsize=10)
+	plt.tight_layout()
+	plt.savefig('Iterations_vs_GridPoints.pdf')
