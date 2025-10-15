@@ -2,11 +2,11 @@
 # Author: Homero Reyes
 # Date: 2025-10-01
 
-from 	matplotlib import pyplot 	as plt 
-import 	numpy 						as np
+from 	scipy.optimize 	import curve_fit
+from 	matplotlib 		import pyplot 	as plt 
+import 	numpy 							as np
 import 	subprocess
 import 	time
-from numpy.polynomial import Polynomial
 
 def Jacobi_solver(grid, R, q_plus, q_minus, iteration_steps, conv_threshold,GIF_FIG:bool=False,DEBUG:bool=True,alpha:float=1.0):
 	start_jacobi_time 			= time.time()
@@ -129,6 +129,9 @@ def SOM_solver(grid, R, q_plus, q_minus, iteration_steps, conv_threshold,GIF_FIG
 				print(f'WARNING: Convergence not reached. Returning non-converged grid')
 	
 	return grid, max_V_change, step+1
+
+def polynomial_fit(x, a, b, c):
+	return a * x**2 + b * x + c
 
 PART 				= '3'
 DEBUG 				= True
@@ -333,17 +336,18 @@ elif PART == '3':
 		print(f'\nGrid points tested:           {iter_needed["Gpoints"]}')
 		print(f'Iterations Jacobi:            {iter_needed["Iterations_Jacobi"]}')
 		print(f'Iterations SOM:               {iter_needed["Iterations_SOM"]}')
-	exit()
 	plt.figure(6).set_figwidth(4.5)
 	#. Fit
 	values_for_fit		= np.linspace(min(iter_needed['Gpoints']), max(iter_needed['Gpoints']), 100)
 	#. Jacobi
-	coeff_Jacobi 		= Polynomial.fit(iter_needed['Gpoints'], iter_needed['Iterations_Jacobi'], 2).convert().coef
-	fit_convergence_J 	= np.polyval(coeff_Jacobi[::-1], values_for_fit)
+	params_Jacobi, _ 	= curve_fit(polynomial_fit, iter_needed['Gpoints'], iter_needed['Iterations_Jacobi'])
+	A_jac, B_jac, C_jac = params_Jacobi
+	fit_convergence_J 	= polynomial_fit(values_for_fit, A_jac, B_jac, C_jac)
 	plt.plot(values_for_fit, fit_convergence_J, color='g', alpha=0.45)
 	#. SOM
-	coeff_SOM 			= Polynomial.fit(iter_needed['Gpoints'], iter_needed['Iterations_SOM'], 1).convert().coef
-	fit_convergence_SOM = np.polyval(coeff_SOM[::-1], values_for_fit)
+	params_SOM, _ 		= curve_fit(polynomial_fit, iter_needed['Gpoints'], iter_needed['Iterations_SOM'])
+	A_som, B_som, C_som = params_SOM
+	fit_convergence_SOM = polynomial_fit(values_for_fit, A_som, B_som, C_som)
 	plt.plot(values_for_fit, fit_convergence_SOM, color='r', alpha=0.45)
 	plt.plot(iter_needed['Gpoints'], iter_needed['Iterations_Jacobi'], marker='^', markersize=6,linestyle='none',linewidth=1.2,label='Jacobi',mec='black')
 	plt.plot(iter_needed['Gpoints'], iter_needed['Iterations_SOM'], marker='o', markersize=6,linestyle='none',linewidth=1.2,label='SOM',mec='black')
