@@ -124,9 +124,9 @@ def SOM_solver(grid, R, q_plus, q_minus, iteration_steps, conv_threshold,GIF_FIG
 				break
 		if (step == iteration_steps - 1) and not (max_V_change >= conv_threshold):
 			if DEBUG:
-				print(f'Max iterations reached:        {iteration_steps} steps')
-				print(f'Max Delta_V after {step+1} steps:   {max_V_change:.2e}')
-				print(f'Convergence not reached')
+				print(f'[WARNING] Max iterations reached:        {iteration_steps} steps')
+				print(f'[WARNING] Max Delta_V after {step+1} steps:   {max_V_change:.2e}')
+				print(f'[WARNING] Convergence not reached. Returning non-converged grid')
 	
 	return grid, max_V_change, step+1
 
