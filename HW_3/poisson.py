@@ -63,9 +63,9 @@ def Jacobi_solver(grid, R, q_plus, q_minus, iteration_steps, conv_threshold,GIF_
 				break
 		if (step == iteration_steps - 1) and not Delta_V < conv_threshold:
 			if DEBUG:
-				print(f'[WARNING] Max iterations reached:        {iteration_steps} steps')
-				print(f'[WARNING] Max Delta_V after {step+1} steps:   {max_V_change:.2e}')
-				print(f'[WARNING] Convergence not reached. Returning non-converged grid')
+				print(f'WARNING: Max iterations reached:        {iteration_steps} steps')
+				print(f'WARNING: Max Delta_V after {step+1} steps:   {max_V_change:.2e}')
+				print(f'WARNING: Convergence not reached. Returning non-converged grid')
 	
 	return grid, Delta_V, step+1
 
@@ -124,9 +124,9 @@ def SOM_solver(grid, R, q_plus, q_minus, iteration_steps, conv_threshold,GIF_FIG
 				break
 		if (step == iteration_steps - 1) and not (max_V_change >= conv_threshold):
 			if DEBUG:
-				print(f'[WARNING] Max iterations reached:        {iteration_steps} steps')
-				print(f'[WARNING] Max Delta_V after {step+1} steps:   {max_V_change:.2e}')
-				print(f'[WARNING] Convergence not reached. Returning non-converged grid')
+				print(f'WARNING: Max iterations reached:        {iteration_steps} steps')
+				print(f'WARNING: Max Delta_V after {step+1} steps:   {max_V_change:.2e}')
+				print(f'WARNING: Convergence not reached. Returning non-converged grid')
 	
 	return grid, max_V_change, step+1
 
@@ -140,9 +140,6 @@ conv_threshold 		= 1e-6
 epsilon_0 			= 8.854e-12
 Q_over_epsilon_0 	= 1.0 
 number_of_lines 	= 20
-# points_per_axis 	= np.arange(-R*1.5, R*1.5, delta_grid)
-
-# task: Fix grid_coordinates dimension
 
 print(f'WARNING: This script requires ImageMagick to create the Equipotential.gif file.')
 print(f'WARNING: Creating the GIF file increases execution time.')
