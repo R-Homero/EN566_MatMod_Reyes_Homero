@@ -61,6 +61,11 @@ def Jacobi_solver(grid, R, q_plus, q_minus, iteration_steps, conv_threshold,GIF_
 				print(f'Convergence time:              {time.time() - start_jacobi_time:.2f} s') if DEBUG else None
 				print(f'Equipotential lines plotted:   {number_of_lines}') if GIF_FIG and DEBUG else None
 				break
+		if (step == iteration_steps - 1) and not Delta_V < conv_threshold:
+			if DEBUG:
+				print(f'[WARNING] Max iterations reached:        {iteration_steps} steps')
+				print(f'[WARNING] Max Delta_V after {step+1} steps:   {max_V_change:.2e}')
+				print(f'[WARNING] Convergence not reached. Returning non-converged grid')
 	
 	return grid, Delta_V, step+1
 
