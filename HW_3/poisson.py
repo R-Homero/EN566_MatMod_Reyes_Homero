@@ -67,7 +67,6 @@ def Jacobi_solver(grid, R, q_plus, q_minus, iteration_steps, conv_threshold,GIF_
 def SOM_solver(grid, R, q_plus, q_minus, iteration_steps, conv_threshold,GIF_FIG:bool=False,DEBUG:bool=True,alpha:float=1.0):
 	start_jacobi_time 			= time.time()
 	for indx,step in enumerate(range(iteration_steps)):
-		print(f'Iteration step: {step+1}') if DEBUG and step % 10000 == 0 else None
 		max_V_change = 0.0
 		for i in range(1,len(points_per_axis)-1):
 			for j in range(1,len(points_per_axis)-1):
@@ -88,7 +87,6 @@ def SOM_solver(grid, R, q_plus, q_minus, iteration_steps, conv_threshold,GIF_FIG
 					V_up		= grid[i, j+1, 2]
 					V_ij_new 	= (V_up + V_down + V_left + V_right) / 4
 					V_ij_plus_1 = alpha * (V_ij_new - V_ij) + V_ij
-					# print(f'V_old @ ({i},{j}): {V_ij:.4f}, V_new: {V_ij_plus_1:.4f}') if DEBUG and step % 500 == 0 else None
 				grid[i, j, 2] 	= V_ij_plus_1
 				Delta_V 		= abs(V_ij_plus_1 - V_ij)
 				max_V_change 	= max(max_V_change, Delta_V)
@@ -115,14 +113,15 @@ def SOM_solver(grid, R, q_plus, q_minus, iteration_steps, conv_threshold,GIF_FIG
 		if step > 200:
 			if max_V_change < conv_threshold:
 				print(f'Converged after:               {step+1} steps') if DEBUG else None
-				print(f'Delta_V after {step+1} steps:      {Delta_V:.2e}') if DEBUG else None
+				print(f'Delta_V after {step+1} steps:       {Delta_V:.2e}') if DEBUG else None
 				print(f'Convergence time:              {time.time() - start_jacobi_time:.2f} s') if DEBUG else None
 				print(f'Equipotential lines plotted:   {number_of_lines}') if GIF_FIG and DEBUG else None
 				break
 		if (step == iteration_steps - 1) and not (max_V_change >= conv_threshold):
-			print(f'Max iterations reached:        {iteration_steps} steps') if DEBUG else None
-			print(f'Max Delta_V after {step+1} steps:  {max_V_change:.2e}') if DEBUG else None
-			print(f'Convergence not reached') if DEBUG else None
+			if DEBUG:
+				print(f'Max iterations reached:        {iteration_steps} steps')
+				print(f'Max Delta_V after {step+1} steps:   {max_V_change:.2e}')
+				print(f'Convergence not reached')
 	
 	return grid, max_V_change, step+1
 
