@@ -15,10 +15,11 @@ args 				= argparser.parse_args()
 PART 				= args.part
 DEBUG 				= True
 GIF_FIG 			= False
-print(f'WARNING: This script requires ImageMagick to create the Equipotential.gif file.')
-print(f'WARNING: Creating the GIF file increases execution time.')
-print(f'GIF_FIG: {GIF_FIG}. Set GIF_FIG to True to create GIF file.\n')
-print(f'\nPart {PART} selected')
+if DEBUG:
+	print(f'WARNING: This script requires ImageMagick to create the Equipotential.gif file.')
+	print(f'WARNING: Creating the GIF file increases execution time.')
+	print(f'GIF_FIG: {GIF_FIG}. Set GIF_FIG to True to create GIF file.')
+	print(f'\nPart {PART} selected')
 
 def Jacobi_solver(grid, R, q_plus, q_minus, iteration_steps, conv_threshold,GIF_FIG:bool=False,DEBUG:bool=True,alpha:float=1.0):
 	start_jacobi_time 			= time.time()
