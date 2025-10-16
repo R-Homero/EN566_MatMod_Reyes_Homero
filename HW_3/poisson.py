@@ -133,21 +133,6 @@ def SOM_solver(grid, R, q_plus, q_minus, iteration_steps, conv_threshold,GIF_FIG
 def polynomial_fit(x, a, b, c):
 	return a * x**2 + b * x + c
 
-PART 				= '3'
-DEBUG 				= True
-GIF_FIG 			= False
-#* Constants
-R 					= 10
-iteration_steps 	= 100000
-conv_threshold 		= 1e-6
-epsilon_0 			= 8.854e-12
-Q_over_epsilon_0 	= 1.0 
-number_of_lines 	= 20
-
-print(f'WARNING: This script requires ImageMagick to create the Equipotential.gif file.')
-print(f'WARNING: Creating the GIF file increases execution time.')
-print(f'\nPart {PART} selected')
-
 def initialize_grid(points_per_axis, Q_over_epsilon_0,charge_separation:float=0.6):
 	charge_separation 	= 0.6
 	grid_coordinates 	= np.zeros((len(points_per_axis), len(points_per_axis),4))
@@ -170,8 +155,24 @@ def initialize_grid(points_per_axis, Q_over_epsilon_0,charge_separation:float=0.
 	
 	return grid_coordinates, center_coordinates, q_plus_coordinates, q_minus_coordinates
 
-thresholds 	= [1,1e-1,1e-2,1e-3, 1e-4, 1e-5, 1e-6] if PART == '2' else [conv_threshold]
-iter_needed = [] if PART == '2' else None
+PART 				= '1'
+DEBUG 				= True
+GIF_FIG 			= False
+#* Constants
+R 					= 10
+iteration_steps 	= 100000
+conv_threshold 		= 1e-6
+epsilon_0 			= 8.854e-12
+Q_over_epsilon_0 	= 1.0 
+number_of_lines 	= 20
+thresholds 			= [1,1e-1,1e-2,1e-3, 1e-4, 1e-5, 1e-6] if PART == '2' else [conv_threshold]
+iter_needed 		= [] if PART == '2' else None
+
+print(f'WARNING: This script requires ImageMagick to create the Equipotential.gif file.')
+print(f'WARNING: Creating the GIF file increases execution time.')
+print(f'GIF_FIG: {GIF_FIG}. Set GIF_FIG to True to create GIF file.\n')
+print(f'\nPart {PART} selected')
+
 if PART in ['1','2']:
 	delta_grid 			= 0.3
 	grid_limit 			= R * 1.5
