@@ -6,7 +6,19 @@ from 	scipy.optimize 	import curve_fit
 from 	matplotlib 		import pyplot 	as plt 
 import 	numpy 							as np
 import 	subprocess
+import 	argparse
 import 	time
+#* Parameters ------
+argparser 			= argparse.ArgumentParser(description='Oscillatory Motion')
+argparser.add_argument('--part', type=str, default='1')
+args 				= argparser.parse_args()
+PART 				= args.part
+DEBUG 				= True
+GIF_FIG 			= False
+print(f'WARNING: This script requires ImageMagick to create the Equipotential.gif file.')
+print(f'WARNING: Creating the GIF file increases execution time.')
+print(f'GIF_FIG: {GIF_FIG}. Set GIF_FIG to True to create GIF file.\n')
+print(f'\nPart {PART} selected')
 
 def Jacobi_solver(grid, R, q_plus, q_minus, iteration_steps, conv_threshold,GIF_FIG:bool=False,DEBUG:bool=True,alpha:float=1.0):
 	start_jacobi_time 			= time.time()
@@ -155,9 +167,6 @@ def initialize_grid(points_per_axis, Q_over_epsilon_0,charge_separation:float=0.
 	
 	return grid_coordinates, center_coordinates, q_plus_coordinates, q_minus_coordinates
 
-PART 				= '1'
-DEBUG 				= True
-GIF_FIG 			= False
 #* Constants
 R 					= 10
 iteration_steps 	= 100000
@@ -167,11 +176,6 @@ Q_over_epsilon_0 	= 1.0
 number_of_lines 	= 20
 thresholds 			= [1,1e-1,1e-2,1e-3, 1e-4, 1e-5, 1e-6] if PART == '2' else [conv_threshold]
 iter_needed 		= [] if PART == '2' else None
-
-print(f'WARNING: This script requires ImageMagick to create the Equipotential.gif file.')
-print(f'WARNING: Creating the GIF file increases execution time.')
-print(f'GIF_FIG: {GIF_FIG}. Set GIF_FIG to True to create GIF file.\n')
-print(f'\nPart {PART} selected')
 
 if PART in ['1','2']:
 	delta_grid 			= 0.3
