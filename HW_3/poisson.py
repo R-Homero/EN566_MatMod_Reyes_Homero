@@ -172,7 +172,8 @@ def initialize_grid(points_per_axis, Q_over_epsilon_0,charge_separation:float=0.
 
 if PART in ['1','2']:
 	delta_grid 			= 0.3
-	points_per_axis 	= np.arange(-R*1.5, R*1.5, delta_grid)
+	grid_limit 			= R * 1.5
+	points_per_axis 	= np.arange(-grid_limit, grid_limit, delta_grid)
 	grid_coordinates, center_coordinates, q_plus_coordinates, q_minus_coordinates 	= initialize_grid(points_per_axis, Q_over_epsilon_0)
 	if DEBUG:
 		print(f'Grid initialized with shape:  {grid_coordinates.shape}')
@@ -246,11 +247,28 @@ if PART in ['1','2']:
 		plt.tick_params(left=False, bottom=False, labelleft=False, labelbottom=False)
 		plt.xlim(-R*1.05, R*1.05)
 		plt.ylim(-R*1.05, R*1.05)
-		plt.title(f'Potential after {iterations_convergence} iterations')
+		plt.title(f'Converged electric potential after {iterations_convergence} iterations')
 		plt.savefig(f'Potential_iterations.pdf')
 		plt.cla()
 		plt.clf()
 		plt.close()
+		#? Figure of V(x,0)
+		plt.figure(4).set_figwidth(4.5)
+		potential_x_axis 		= Jacobi_coordinates[:, Jacobi_coordinates.shape[1]//2, 2]
+		plt.plot(points_per_axis,potential_x_axis,marker='^',markersize=5, linestyle='dashed',linewidth=1.2,mec='black')
+		plt.axhline(0,color='black',linewidth=0.8,alpha=1,linestyle='dotted')
+		plt.xlim(-grid_limit, grid_limit)
+		plt.xlabel('Distance to center', fontsize=12)
+		plt.ylabel(r'$V(x)$', fontsize=12)
+		plt.title('Electric potential on x-axis', fontsize=14)
+		plt.tick_params(axis='both', direction='inout', length=6, right=True)
+		plt.xticks(fontsize=10)
+		plt.yticks(fontsize=10)
+		plt.tight_layout()
+		plt.savefig('Equipotential_Values.pdf')
+		plt.cla()
+		plt.clf()
+		plt.close() 
 	if PART == '2':
 		plt.figure(4).set_figwidth(4.5)
 		plt.plot(thresholds, iter_needed, marker='^', markersize=5,linestyle='dashed',linewidth=1.2)
