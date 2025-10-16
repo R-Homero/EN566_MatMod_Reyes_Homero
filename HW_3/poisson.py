@@ -170,6 +170,8 @@ def initialize_grid(points_per_axis, Q_over_epsilon_0,charge_separation:float=0.
 	
 	return grid_coordinates, center_coordinates, q_plus_coordinates, q_minus_coordinates
 
+thresholds 	= [1,1e-1,1e-2,1e-3, 1e-4, 1e-5, 1e-6] if PART == '2' else [conv_threshold]
+iter_needed = [] if PART == '2' else None
 if PART in ['1','2']:
 	delta_grid 			= 0.3
 	grid_limit 			= R * 1.5
@@ -182,6 +184,9 @@ if PART in ['1','2']:
 		print(f'Charge location')
 		print(f'\t+q: {[f"{float(x):.2f}" for x in q_plus_coordinates]}')
 		print(f'\t-q: {[f"{float(x):.2f}" for x in q_minus_coordinates]}')
+		print(f'\nLaunching algorithm for max {iteration_steps} iterations')
+		method = 'Jacobi' if (PART == '1' or PART == '2') else 'SOM'
+		print(f'Method:                        {method}\n')
 		#? Figure to visualize initial coordinates
 		plt.figure(1)
 		plt.plot(q_plus_coordinates[0],q_plus_coordinates[1],'b',markersize=3,marker='o')
@@ -193,14 +198,6 @@ if PART in ['1','2']:
 		plt.cla()
 		plt.clf()
 		plt.close()
-
-thresholds 	= [1,1e-1,1e-2,1e-3, 1e-4, 1e-5, 1e-6] if PART == '2' else [conv_threshold]
-iter_needed = [] if PART == '2' else None
-if PART in ['1','2']:
-	if DEBUG:
-		print(f'\nLaunching algorithm for max {iteration_steps} iterations')
-		method = 'Jacobi' if (PART == '1' or PART == '2') else 'SOM'
-		print(f'Method:                        {method}\n')
 	# ? Run Jacobi solver
 	for ct_i in thresholds:
 		grid_coordinates_original = grid_coordinates.copy()
@@ -229,8 +226,7 @@ if PART in ['1','2']:
 		print(f'GIF created in:                {time.time() - start_time_gif:.2f} s') if DEBUG else None
 		print(f'Removing Equipotential_Lines_*.pdf and sorted_figures.txt') if DEBUG else None
 		subprocess.run('rm *Equipotential_Lines_*.pdf sorted_figures.txt', shell=True)
-
-	if DEBUG and PART == '1':
+	if PART == '1':
 		#? Figure to visualize coordinates when convergence is reached
 		number_of_lines 		= 3000
 		equipotentials 			= np.linspace(np.min(Jacobi_coordinates[:, :, 2]), np.max(Jacobi_coordinates[:, :, 2]), number_of_lines)
@@ -268,7 +264,7 @@ if PART in ['1','2']:
 		plt.savefig('Equipotential_Values.pdf')
 		plt.cla()
 		plt.clf()
-		plt.close() 
+		plt.close()
 	if PART == '2':
 		plt.figure(4).set_figwidth(4.5)
 		plt.plot(thresholds, iter_needed, marker='^', markersize=5,linestyle='dashed',linewidth=1.2)
