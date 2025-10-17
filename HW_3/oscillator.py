@@ -415,6 +415,21 @@ if PART in ['2','3']:
 		#* Plot Amplitude vs Omega_D
 		amplitude_shift_plot(omega=omega_d_list[:-1],amplitud=amplitud_data[:-1],phase=phase_data[:-1],name='Euler_Cromer')
 		amplitude_shift_plot(omega=omega_d_list[:-1],amplitud=amplitud_data_rk[:-1],phase=phase_data_rk[:-1],name='RK4')
+		amplitude_data_rk_rescale 	= [i - amplitud_data_rk[0] for i in amplitud_data_rk]
+		max_amplitude_rescale 		= max(amplitude_data_rk_rescale)
+		diffs_rescale 				= [abs(i - max_amplitude_rescale / 2) for i in amplitude_data_rk_rescale[:-1]]
+		sorted_diffs_rescale 		= sorted(diffs_rescale)
+		index_sorted_diffs_rescale	= [diffs_rescale.index(i) for i in sorted_diffs_rescale]
+		FWHM_resonance_rescale 		= abs(omega_d_list[0] - omega_d_list[index_sorted_diffs_rescale[1]])
+		if DEBUG:
+			print(f'-'*50)
+			print(f'Amplitude[0]:                            {amplitud_data_rk[0]:.3f} rad')
+			print(f'Max amplitude rescaling to Amplitude[0]: {max(amplitude_data_rk_rescale):.3f} rad')
+			print(f'Amplitude/2 rescaling:                   {max(amplitude_data_rk_rescale)/2:.3f} rad')
+			print(f'Closest amplitudes to A/2 (rescaled):')
+			print(f' - {amplitude_data_rk_rescale[index_sorted_diffs_rescale[0]]:.3f} rad @ Omega_D = {omega_d_list[index_sorted_diffs_rescale[0]]:.3f} rad/s')
+			print(f' - {amplitude_data_rk_rescale[index_sorted_diffs_rescale[1]]:.3f} rad @ Omega_D = {omega_d_list[index_sorted_diffs_rescale[1]]:.3f} rad/s')
+			print(f'FWHM RK4 (rescaled): 		         {FWHM_resonance_rescale:.3f} s^-1')
 	elif PART == '3':
 		#* Plot energies (Euler-Cromer)
 		print(f'Plotting Energies calculated with Euler-Cromer method') if DEBUG else None
