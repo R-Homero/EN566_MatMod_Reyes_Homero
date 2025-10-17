@@ -72,8 +72,6 @@ def fit_shift_plot(time,theta,amplitude,amplitude_half,Omega_D,fit_curve,indexes
 	plt.plot(time, amplitude*np.sin(Omega_D*time),label='Asin($\Omega_D$t)')
 	plt.plot(time, theta[:-1], label=f'Calculated',alpha=0.9,linewidth=1.6)
 	plt.plot(time, fitted_curve, linestyle='dotted', label='Fitted Curve',color = 'k',linewidth=2.2)
-	plt.plot(time[index_amplitude], theta[index_amplitude], 'o', color='green', label='$A_{max}$')
-	plt.axhline(y=amplitude_half, color='gray', linestyle='--', label='$A_{max}/2$')
 	plt.xlabel('Time [s]', fontsize=14)
 	plt.ylabel('$\\theta$ [rad]', fontsize=14)
 	if closeup:
