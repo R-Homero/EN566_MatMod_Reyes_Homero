@@ -36,8 +36,7 @@ def inverse_transform_sampling(sample, sigma,number_of_values):
 			break
 	return distribution
 #* Constants ------ 
-generate 			= int(1e6)
-distribution 		= []
+generate 			= int(1e3)
 bins 				= [20,50,100]
 sigma 				= 1.0
 modulus 			= 2**32
