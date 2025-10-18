@@ -86,7 +86,6 @@ for column_i in range(x_squared_normalized.shape[1]):
 	x_squared_average_list.append(x_squared_average)
 	y_squared_average_list.append(y_squared_average)
 	r_squared_average_list.append(r_squared_average)
-print(np.array(x_squared_average_list).shape)
 #. .................................
 plt.subplot(3,1,1)
 plt.plot(range(steps), x_squared_average_list, marker='^', markersize=5, fillstyle='none', linestyle='dotted', linewidth=1, label=r'$\langle x^2 \rangle$',color='C0')
@@ -110,15 +109,29 @@ plt.xlabel('Time [step]', fontsize=14)
 plt.xticks(fontsize=10)
 plt.tick_params(axis='both', direction='inout', length=6, right=True,top=True)
 #. .................................
-# plt.legend(edgecolor='black', fontsize=10,fancybox=True)
-plt.suptitle(r'$\langle x^2 \rangle$ vs. Steps')
-# plt.xlabel('Time [step]')
-# plt.ylabel(r'$\langle x^2 \rangle$')
+plt.suptitle(r'Mean squared distances vs. Steps')
 plt.tight_layout()
 plt.savefig('x_squared_vs_steps.pdf')
 plt.cla()
 plt.clf()
 plt.close()
+#* Plot <i^2> vs. steps ------
+plot_data = {'x': x_squared_average_list, 'y': y_squared_average_list, 'r': r_squared_average_list}
+color_map = {'x':'C0', 'y':'C1', 'r':'C2'}
+for i in ['x','y','r']:
+	plt.figure(3).set_figwidth(4.5)
+	plt.plot(range(steps), plot_data[i], marker='o', markersize=5, fillstyle='none', linestyle='dotted', linewidth=1,color=color_map[i])
+	plt.xlabel('Time [step]', fontsize=14)
+	plt.ylabel(f'$\langle {i}^2 \\rangle$', fontsize=14)
+	plt.xlim(0,steps)
+	plt.ylim(0, np.max(plot_data[i])+.05)
+	plt.tick_params(axis='both', direction='inout', length=6, right=True,top=False,labelsize=10)
+	plt.title(f'$\langle {i}^2 \\rangle$ vs. Steps')
+	plt.tight_layout()
+	plt.savefig(f'{i}_squared_vs_steps.pdf')
+	plt.cla()
+	plt.clf()
+	plt.close()
 #* Plot <x> vs. steps ------
 f_avg_x = []
 f_avg_y = []
