@@ -14,9 +14,18 @@ warnings.filterwarnings("ignore")
 argparser 			= argparse.ArgumentParser(description='Random Number Generator')
 argparser.add_argument('--part', type=str, default='1')
 args 				= argparser.parse_args()
-#* Constants ------ 
 DEBUG 				= True
 PART				= args.part
+print(f'\nRunning Part {PART}\n') if DEBUG else None
+def linear_generator(A,C,M,seed,number_of_values):
+	distribution 		= []
+	while len(distribution) < generate:
+		factor 		= A * seed + C
+		seed 		= factor % M
+		r_i_norm	= seed/M
+		distribution.append(r_i_norm)
+	return distribution
+#* Constants ------ 
 generate 			= int(1e3)
 distribution 		= []
 bins 				= [20,50,100]
@@ -27,15 +36,16 @@ if PART == '1':
 	print('Uniform distribution') if DEBUG else None
 	max 			= 2.2
 	tick_separation = 0.4
+		
 	modulus 		= 2**32
 	multiplier_a 	= 1664525
 	increment_c 	= 1013904223
 	r_i 			= random.random()
-	while len(distribution) < generate:
-		factor 		= multiplier_a * r_i + increment_c
-		r_i 		= factor % modulus
-		r_i_norm	= r_i/modulus
-		distribution.append(r_i_norm)
+	distribution 	= linear_generator(A 	= multiplier_a,
+									C 		= increment_c,
+									M 		= modulus,
+									seed 	= r_i,
+									number_of_values = generate)
 
 if PART == '2':
 	print('Gaussian distribution') if DEBUG else None
