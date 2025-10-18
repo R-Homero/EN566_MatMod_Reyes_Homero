@@ -49,7 +49,6 @@ if PART == '1':
 	print('Uniform distribution') if DEBUG else None
 	max 			= 2.2
 	tick_separation = 0.4
-		
 	r_i 			= random.random()
 	distribution 	= linear_generator(A 	= multiplier_a,
 									C 		= increment_c,
