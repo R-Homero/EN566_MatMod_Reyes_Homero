@@ -164,21 +164,11 @@ if PART == '1':
 		print(f'GIF created in:                {time.time() - start_time_gif:.2f} s')
 		print(f'Removing RW_Step_*.pdf and sorted_figures.txt')
 		subprocess.run('rm *RW_Step_*.pdf sorted_figures.txt', shell=True)
-if PART == '2':
-	#* Plot <i^2> vs. steps ------
-	plot_data = {'x': x_squared_average_list, 'y': y_squared_average_list, 'r': r_squared_average_list}
-	color_map = {'x':'C0', 'y':'C1', 'r':'C2'}
-	for i in ['x','y','r']:
-		plt.figure(3).set_figwidth(4.5)
-		plt.plot(range(steps), plot_data[i], marker='o', markersize=5, fillstyle='none', linestyle='dotted', linewidth=1,color=color_map[i])
-		plt.xlabel('Time [step]', fontsize=14)
-		plt.ylabel(f'$\langle {i}^2 \\rangle$', fontsize=14)
-		plt.xlim(0,steps)
-		plt.ylim(0, np.max(plot_data[i])+.05)
-		plt.tick_params(axis='both', direction='inout', length=6, right=True,top=False,labelsize=10)
-		plt.title(f'$\langle {i}^2 \\rangle$ vs. Steps')
-		plt.tight_layout()
-		plt.savefig(f'{i}_squared_vs_steps.pdf')
-		plt.cla()
-		plt.clf()
-		plt.close()
+elif PART == '2':
+	#* Plot <r^2> vs. steps ------
+	plot_mean_squared_time(data = r_squared_average_list,
+						steps 	= steps,
+						label 	= 'r',
+						color 	= 'C2')
+	diffusion_constant = max(r_squared_average_list) / (4 * steps)
+	print(f'Diffusion constant D:          {diffusion_constant:.4e} units^2/step')
