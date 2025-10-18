@@ -19,12 +19,30 @@ DEBUG 				= False
 GIF_FIG				= False
 WALK_FIG			= False
 PART				= args.part
+
+def plot_mean_squared_time(data, steps, label,color:str='C0'):
+	plt.figure(3).set_figwidth(4.5)
+	plt.plot(range(steps), data, marker='o', markersize=5, fillstyle='none', linestyle='dotted', linewidth=1,color=color)
+	plt.xlabel('Time [step]', fontsize=14)
+	plt.ylabel(f'$\langle {label}^2 \\rangle$', fontsize=14)
+	plt.xlim(0,steps)
+	plt.ylim(0, np.max(data)+.05)
+	plt.tick_params(axis='both', direction='inout', length=6, right=True,top=False,labelsize=10)
+	plt.title(f'$\langle {label}^2 \\rangle$ vs. Steps')
+	plt.tight_layout()
+	plt.savefig(f'{label}_squared_vs_steps.pdf')
+	plt.cla()
+	plt.clf()
+	plt.close()
+
 steps 				= int(1e2)
 total_walks 		= 1e4
 final_positions 	= np.zeros((int(total_walks), steps, 2))
 x_squared 			= np.zeros((int(total_walks), steps, 2))
 print(f'Debug mode:                    {DEBUG}')
 print(f'GIF figure generation:         {GIF_FIG}')
+print(f'Walk figure generation:        {WALK_FIG}')
+print(f'\nPart selected:                 {PART}')
 #* Random Walk ------
 for walk_i in range(int(total_walks)):
 	for step_i in range(steps):
