@@ -67,7 +67,19 @@ for walk_i in range(int(total_walks)):
 			final_positions[walk_i, step_i] = position_i
 			x_squared[walk_i, step_i] = [position_i[0]**2, position_i[1]**2]
 		print(f' Step {step_i}: {position_i}') if DEBUG else None
-#* Plot ------
+#* Averaged data over number of walks ------
+x_squared_normalized = x_squared / steps
+x_squared_average_list = []
+y_squared_average_list = []
+r_squared_average_list = []
+for column_i in range(x_squared_normalized.shape[1]):
+	x_squared_average, y_squared_average = np.mean(x_squared_normalized[:,column_i], axis=0)
+	r_squared_average = np.mean(x_squared_normalized[:,0] + x_squared_normalized[:,1])
+	r_squared_average = np.mean(x_squared_normalized[:,column_i][:,0] + x_squared_normalized[:,column_i][:,1])
+	x_squared_average_list.append(x_squared_average)
+	y_squared_average_list.append(y_squared_average)
+	r_squared_average_list.append(r_squared_average)
+#* Plot format ------
 walk_number 				= random.randint(0, int(total_walks)-1) 
 final_positions_selected 	= final_positions[walk_number]
 max_x, max_y 				= np.max(final_positions_selected, axis=0)
@@ -91,18 +103,6 @@ if WALK_FIG:
 	plt.cla()
 	plt.clf()
 	plt.close()
-#* Plot <x^2> vs. steps ------
-x_squared_normalized = x_squared / steps
-x_squared_average_list = []
-y_squared_average_list = []
-r_squared_average_list = []
-for column_i in range(x_squared_normalized.shape[1]):
-	x_squared_average, y_squared_average = np.mean(x_squared_normalized[:,column_i], axis=0)
-	r_squared_average = np.mean(x_squared_normalized[:,0] + x_squared_normalized[:,1])
-	r_squared_average = np.mean(x_squared_normalized[:,column_i][:,0] + x_squared_normalized[:,column_i][:,1])
-	x_squared_average_list.append(x_squared_average)
-	y_squared_average_list.append(y_squared_average)
-	r_squared_average_list.append(r_squared_average)
 #. .................................
 if PART == '1':
 	#* Plot <x> vs. steps ------
