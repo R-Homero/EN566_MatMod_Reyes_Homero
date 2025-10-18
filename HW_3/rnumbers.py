@@ -61,12 +61,32 @@ if PART == '2':
 	print('Gaussian distribution') if DEBUG else None
 	max 			= 1.2
 	tick_separation = 0.2
-	while len(distribution) < generate:
-		r_i 		= random.random()
-		inverse_transform = (-2.0 * sigma**2 * np.log(r_i * sigma * np.sqrt(2.0 * np.pi)))**0.5
-		# print(f'r_i: {r_i:.3f} -> inverse_transform: {inverse_transform:.3f}') if DEBUG else None
-		if not np.isnan(inverse_transform):
-			distribution.append(inverse_transform)
+	r_i 			= random.random()
+	number_sample 	= linear_generator(A 	= multiplier_a,
+									C 		= increment_c,
+									M 		= modulus,
+									seed 	= r_i,
+									number_of_values = generate*100)
+	distribution = inverse_transform_sampling(sample 	= number_sample,
+											sigma 		= sigma,
+											number_of_values = generate)
+	print(f'First loop generated: {len(distribution)} samples.') if DEBUG else None
+	if len(distribution) < generate:
+		print(f'Missing:              {generate - len(distribution)} samples.') if DEBUG else None
+		while len(distribution) < generate:
+			r_i 			= random.random()
+			generate_new 	= (generate - len(distribution))* 100
+			missing_samples = linear_generator(A 	= multiplier_a,
+											C 		= increment_c,
+											M 		= modulus,
+											seed 	= r_i,
+											number_of_values = generate_new)
+			new_distribution = inverse_transform_sampling(sample 	= missing_samples,
+														sigma 		= sigma,
+														number_of_values = generate_new)
+			distribution.extend(new_distribution)
+		if len(distribution) > generate:
+			distribution = distribution[:generate]
 	print(f'End of loop. Generated {len(distribution)} random numbers.\n') if DEBUG else None
 #* Plot ------
 tick_positions 		= np.arange(0, max, tick_separation)
