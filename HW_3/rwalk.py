@@ -128,6 +128,11 @@ if PART == '1':
 	plt.title(r'Displacement per time')
 	plt.tight_layout()
 	plt.savefig('x_vs_steps.pdf') 
+	#* Plot <i^2> vs. steps ------
+	plot_data = {'x': x_squared_average_list, 'y': y_squared_average_list}
+	color_map = {'x':'C0', 'y':'C1'}
+	for i in ['x','y']:
+		plot_mean_squared_time(plot_data[i], steps, i,color=color_map[i])
 	if GIF_FIG:
 		for step_i in range(steps):
 			plt.figure(2).set_figwidth(5)
