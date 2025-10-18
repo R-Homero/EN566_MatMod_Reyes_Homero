@@ -79,7 +79,7 @@ for t_i in range(ntimesteps):
         plt.close()
     if t_i % step_plot == 0:
         plt.figure(3).set_figwidth(4.5)
-        plt.plot(x,C,alpha=0.8,zorder=1)
+        plt.plot(x,C,alpha=0.8,zorder=1,label=f'{t_i*time_step:.0f}')
     if t_i in steps_selected[:,1]:
         plt.figure(4)
         subplot_idx = steps_selected[np.where(steps_selected[:,1] == t_i)[0][0]][0]
@@ -136,6 +136,8 @@ plt.xlabel("Position")
 plt.ylabel("Concentration C")
 plt.xlim(-10,10)
 plt.ylim(-0.001,1.05)
+plt.tick_params(axis='both', direction='inout', length=6, right=True)
+plt.legend(frameon=True,edgecolor='black',fontsize=10,loc='upper right',title='Time [s]')
 plt.tight_layout()
 plt.savefig('Diffusion_evolution.pdf')
 plt.cla()
