@@ -25,11 +25,24 @@ def linear_generator(A,C,M,seed,number_of_values):
 		r_i_norm	= seed/M
 		distribution.append(r_i_norm)
 	return distribution
+
+def inverse_transform_sampling(sample, sigma,number_of_values):
+	distribution = []
+	for r_i in number_sample:
+		inverse_transform = (-2.0 * sigma**2 * np.log(r_i * sigma * np.sqrt(2.0 * np.pi)))**0.5
+		if not np.isnan(inverse_transform):
+			distribution.append(inverse_transform)
+		if len(distribution) == generate:
+			break
+	return distribution
 #* Constants ------ 
-generate 			= int(1e3)
+generate 			= int(1e6)
 distribution 		= []
 bins 				= [20,50,100]
 sigma 				= 1.0
+modulus 			= 2**32
+multiplier_a 		= 1664525
+increment_c 		= 1013904223
 random.seed(time.time())
 #* Distribution ------ 
 if PART == '1':
@@ -37,9 +50,6 @@ if PART == '1':
 	max 			= 2.2
 	tick_separation = 0.4
 		
-	modulus 		= 2**32
-	multiplier_a 	= 1664525
-	increment_c 	= 1013904223
 	r_i 			= random.random()
 	distribution 	= linear_generator(A 	= multiplier_a,
 									C 		= increment_c,
@@ -66,7 +76,7 @@ for indx,bin_n in enumerate(bins):
 	plt.hist(distribution, bins=bin_n, alpha=0.8, zorder=indx, color='C'+str(indx), density=True)
 	#. Gaussian ...................................
 	if PART == '2':
-		mu 			= np.mean(distribution)
+		mu 			= 1
 		variance 	= np.var(distribution)
 		sigma 		= np.sqrt(variance)
 		if DEBUG:
