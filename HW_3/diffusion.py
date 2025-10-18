@@ -136,12 +136,12 @@ for t_i in range(ntimesteps):
             plt.yticks(np.arange(0,1.2,0.2),labels=[])
 end_time                = time.time()
 elapsed_time            = end_time - start_time
-print(f"Elapsed time: {elapsed_time:.2f} seconds\n")
+print(f"Elapsed time:        {elapsed_time:.2f} seconds\n") if DEBUG else None
 #? Plot concentration profiles at different steps
 plt.figure(3).set_figwidth(5)
 plt.xlabel("Position")
 plt.ylabel("Concentration C")
-plt.xlim(-10,10)
+plt.xlim(-x_limit,x_limit)
 plt.ylim(-0.001,1.05)
 plt.tick_params(axis='both', direction='inout', length=6, right=True)
 plt.legend(frameon=True,edgecolor='black',fontsize=10,loc='upper right',title='Time [s]')
