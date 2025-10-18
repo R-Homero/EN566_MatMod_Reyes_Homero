@@ -55,7 +55,6 @@ if PART == '1':
 									M 		= modulus,
 									seed 	= r_i,
 									number_of_values = generate)
-
 if PART == '2':
 	print('Gaussian distribution') if DEBUG else None
 	max 			= 1.2
