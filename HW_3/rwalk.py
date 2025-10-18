@@ -40,8 +40,11 @@ total_walks 		= 1e4
 final_positions 	= np.zeros((int(total_walks), steps, 2))
 x_squared 			= np.zeros((int(total_walks), steps, 2))
 print(f'Debug mode:                    {DEBUG}')
-print(f'GIF figure generation:         {GIF_FIG}')
-print(f'Walk figure generation:        {WALK_FIG}')
+print(f'GIF figure generation:         {GIF_FIG}. Set GIF_FIG to True to create GIF file.')
+print(f'Walk figure generation:        {WALK_FIG}. Set WALK_FIG to True to create walk figure.')
+if GIF_FIG:
+	print(f'WARNING: This script requires ImageMagick to create the Equipotential.gif file.')
+	print(f'WARNING: Creating the GIF file increases execution time.')
 print(f'\nPart selected:                 {PART}')
 #* Random Walk ------
 for walk_i in range(int(total_walks)):
