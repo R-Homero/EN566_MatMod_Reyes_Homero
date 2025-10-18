@@ -86,7 +86,7 @@ for t_i in range(ntimesteps):
         plt.plot(x,C,alpha=0.8,color='C0',zorder=1)
         plt.xlabel("Position")
         plt.ylabel("Concentration C")
-        plt.xlim(-10,10)
+        plt.xlim(-x_limit,x_limit)
         plt.ylim(-0.001,1.05)
         plt.tight_layout()
         plt.savefig(f'Diffusion_{t_i}.pdf')
