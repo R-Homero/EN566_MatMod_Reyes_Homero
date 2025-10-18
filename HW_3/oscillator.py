@@ -493,6 +493,10 @@ elif PART == '5':
 	alphas 	= [0.2, 0.5, 1.2]
 	Omega_D = 0.666
 	angles 	= np.arange(5.005, 5.01, 0.001)
+	data_angles_time_EC, fits_EC, fits_x_EC		= [], [], []
+	data_angles_time_RK4, fits_RK4, fits_x_RK4 	= [], [], []
+	plt.figure(2).subfigures(1,len(alphas))
+	plt.figure(3).subfigures(1, len(alphas))
 	for a_i in alphas:
 		print(f' alfa_D = {a_i} rads/s^2\n')
 		e_angles_time, e_angles_omega 	= [], []
@@ -549,6 +553,9 @@ elif PART == '5':
 				plt.plot(integration_time, theta[:-1],label=f'{angles[t_i]:.3f}')
 				if t_i == np.shape(data)[0]-2:
 					plt.plot(fitted_x, fitted_values, '-', label='Fitted Curve', color='red')
+					fits_EC.append(fitted_values) if d_i == 'euler' else fits_RK4.append(fitted_values)
+					fits_x_EC.append(fitted_x) if d_i == 'euler' else fits_x_RK4.append(fitted_x)
+				data_angles_time_EC.append(theta) if d_i == 'euler' else data_angles_time_RK4.append(theta)
 			plt.figure(1)
 			plt.xlabel('Time [s]', fontsize=14)
 			plt.legend(frameon=True, edgecolor='black', loc='upper right', title='$\\theta_0$ [rad]')
@@ -561,3 +568,48 @@ elif PART == '5':
 			plt.clf()
 			plt.close()
 		print('-'*25)
+		#? EC Subplots 
+		plt.figure(2)
+		index_data = alphas.index(a_i)
+		plt.subplot(1,len(alphas),alphas.index(a_i)+1)
+		for t_i in range(angles.shape[0]-1):
+			plt.plot(integration_time, data_angles_time_EC[t_i][:-1],label=f'{angles[t_i]:.3f}')
+		plt.plot(fits_x_EC[index_data], fits_EC[index_data], '-', label='Fitted Curve', color='red')
+		plt.text(5,1.15e-3,f'$\\alpha_D$={a_i} rad/s$^2$', fontsize=10,)
+		plt.xlim(0, total_time)
+		plt.ylim(-1e-5,1.2e-3)
+		plt.xlabel('Time [s]', fontsize=14)
+		plt.ylabel('$|\\Delta\\theta|$ [rad]', fontsize=14) if alphas.index(a_i) == 0 else plt.ylabel('')
+		# plt.legend(frameon=True, edgecolor='black', loc='upper right', title='$\\theta_0$ [rad]') if alphas.index(a_i) == len(alphas)-1 else None
+		plt.yticks(color='none') if alphas.index(a_i) != 0 else None
+		plt.tick_params(axis='both', direction='inout', length=6,top=False, right=True)
+		plt.ticklabel_format(style='scientific', axis='y', scilimits=(0,0))
+		#? RK4 Subplots
+		plt.figure(3)
+		plt.subplot(1,len(alphas),alphas.index(a_i)+1)
+		for t_i in range(angles.shape[0]-1):
+			plt.plot(integration_time, data_angles_time_RK4[t_i][:-1],label=f'{angles[t_i]:.3f}')
+		plt.plot(fits_x_RK4[index_data], fits_RK4[index_data], '-', label='Fitted Curve', color='red')
+		plt.text(5,1.15e-3,f'$\\alpha_D$={a_i} rad/s$^2$', fontsize=10,)
+		plt.xlim(0, total_time)
+		plt.ylim(-1e-5,1.2e-3)
+		plt.xlabel('Time [s]', fontsize=14)
+		plt.ylabel('$|\\Delta\\theta|$ [rad]', fontsize=14) if alphas.index(a_i) == 0 else plt.ylabel('')
+		# plt.legend(frameon=True, edgecolor='black', loc='upper right', title='$\\theta_0$ [rad]',fontsize=11, framealpha=1) if alphas.index(a_i) == len(alphas)-1 else None
+		plt.yticks(color='none') if alphas.index(a_i) != 0 else None
+		plt.tick_params(axis='both', direction='inout', length=6,top=False, right=True)
+		plt.ticklabel_format(style='scientific', axis='y', scilimits=(0,0))
+	#? Save EC Subplots 
+	plt.figure(2)
+	plt.savefig(f'Pendulum_EC_alfaD_Part{PART}_theta_subplots.pdf')
+	plt.tight_layout()
+	plt.cla()
+	plt.clf()
+	plt.close()
+	#? Save RK4 Subplots
+	plt.figure(3)
+	plt.tight_layout()
+	plt.savefig(f'Pendulum_RK4_alfaD_Part{PART}_theta_subplots.pdf')
+	plt.cla()
+	plt.clf()
+	plt.close()
