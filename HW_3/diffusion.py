@@ -102,38 +102,29 @@ for t_i in range(ntimesteps):
         plt.subplot(1,5,subplot_idx)
         plt.plot(x,C,alpha=1,zorder=1,linewidth=1.5,color='k')
         #? Fit to Gaussian
-        variance = np.sqrt(2*D*t_i*time_step)
+        sigma_theory = np.sqrt(2*D*t_i*time_step)
         #. .................................
         # * Fit parameters (initial guess)
-        A_guess     = 1     #. Amplitude
-        mu_guess    = 0     #. Mean (mu)
-        sigma_guess = 2     #. variance (sigma)
-        y0_guess    = 0     #. Offset
+        A_guess     = 0.5           #. Amplitude
+        mu_guess    = 0             #. Mean (mu)
+        sigma_guess = sigma_theory  #. sigma
+        y0_guess    = 0             #. Offset
         p0          = [A_guess, mu_guess, sigma_guess, y0_guess]
         params, covariance = curve_fit(gaussian, x, C, p0=p0)
         if DEBUG:
-            print(f'Fit @ time: {t_i*time_step:.0f} s')
-            print(f'Variance (theoretical): {variance:.3f}')
-            print(f'  - A     = {params[0]:.3f}')
-            print(f'  - mu    = {params[1]:.3f}')
-            print(f'  - sigma = {params[2]:.3f}')
-            print(f'  - y0    = {params[3]:.3f}')
+            print(f'Fit @ time:          {t_i*time_step:.0f} s')
+            print(f'sigma (theoretical): {sigma_theory:.3f}')
+            print(f'Sigma (fit):         {params[2]:.3f}')
+            print(f'Percent difference:  {percent_difference(params[2], sigma_theory):.3f} %')
             print('-'*30)
         A_fit, mu_fit, sigma_fit, y0_fit = params
-        x_fit   = np.linspace(-10, 10, 30)
+        x_fit   = np.linspace(-x_limit, x_limit, 30)
         C_fit   = gaussian(x_fit, A_fit, mu_fit, sigma_fit, y0_fit)
-        plt.plot(x_fit, C_fit, color='r', linestyle='--', label=f'$\sigma={params[2]:.2f}$',
-                zorder=3,linewidth=1.4,marker='^',fillstyle='none',markersize=3.5,alpha=0.8)
+        plt.plot(x_fit, C_fit, color='r', linestyle='--',label='Fit',zorder=3,linewidth=1.4,marker='^',fillstyle='none',markersize=3.5,alpha=0.8)
+        plt.text(-20.5,0.96,f'$\sigma_{{fit}}={params[2]:.2f}$\n$\sigma_T$ $={sigma_theory:.2f}$',fontsize=11)
         #. .................................
-        #? Line to add calculated variance value to plot
-        # factor    = 1 / (variance * np.sqrt(2 * np.pi))
-        x = np.linspace(-10, 10, npoints)
-        gaussian_direct = np.exp(-((x)**2) / (2 * variance**2))
-        gaussian_direct -= (np.min(gaussian_direct) - np.min(C))
-        plt.plot(x, gaussian_direct, color='r', zorder=2,linewidth=0,label=f'$\sigma_T={variance:.2f}$')
-        #. .................................
-        plt.legend(fontsize=8,loc='upper right',framealpha=0)
-        plt.xlim(-10,10)
+        plt.legend(fontsize=12,loc='upper left',framealpha=0)
+        plt.xlim(-x_limit,x_limit)
         plt.ylim(-0.001,1.15)
         plt.xlabel("Position", fontsize=14)
         plt.ylabel("Concentration C",fontsize=14) if subplot_idx == 1 else plt.ylabel("")
