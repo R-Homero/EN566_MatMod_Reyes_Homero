@@ -32,31 +32,42 @@ step_plot   = 20000     #. steps between plots
 npoints     = int(L/dx)
 C           = np.zeros(npoints)
 Cnew        = np.zeros(npoints)
-Csave       = []
 #? Initial configuration
 C[npoints//2-int(5/dx):npoints//2+int(5/dx)] = 1
 c_original  = C
-#? Plot initial concentration profile
-x           = np.linspace(-10,10,npoints)
-plt.figure(1).set_figwidth(5)
-plt.plot(x,c_original,linestyle = "dashdot",label=r'$C_0$',color='k')
-plt.xlabel("Position")
-plt.ylabel("Concentration C")
-plt.xlim(-10,10)
-plt.ylim(-0.001,1.05)
-plt.tight_layout()
-plt.savefig('Test_diffusion.pdf')
-plt.savefig('Diffusion_0.pdf')
-plt.cla()
-plt.clf()
-plt.close()
+if DEBUG and GIF_FIG:
+    print(f'\n1D Diffusion Simulation')
+    print(f'WARNING: This script requires ImageMagick to create the Equipotential.gif file.')
+    print(f'WARNING: Creating the GIF file increases execution time.')
+if DEBUG:
+    print(f'\nBox widht:           {int(5/dx)*2*dx} cm')
+    print(f'Diffusion constant:  {D} cm^2/s')
+    print(f'Number of points:    {npoints}')
+    print(f'Number of timesteps: {ntimesteps}')
+    print(f'Spatial step dx:     {dx} cm')
+    print(f'Time step:           {time_step} s\n')
+    #? Plot initial concentration profile
+    x_limit     = 25
+    x           = np.linspace(-x_limit,x_limit,npoints)
+    plt.figure(1).set_figwidth(4.5)
+    plt.plot(x,C,linestyle = "dashdot",label=r'$C_0$',color='k')
+    plt.xlabel("Position")
+    plt.ylabel("Concentration C")
+    plt.xlim(-x_limit,x_limit)
+    plt.ylim(-0.001,1.05)
+    plt.title("Initial Concentration Profile")
+    plt.tick_params(axis='both', direction='inout', length=6, right=True)
+    plt.tight_layout()
+    plt.savefig('Initial_concentration_profile.pdf')
+    plt.cla()
+    plt.clf()
+    plt.close()
 #? Calculate diffusion
-start_time  = time.time()
-steps_selected = [1000, 2000, 3000, 4000, 5000]
-steps_selected = np.array([[1,10000],[2,15000],[3,20000],[4,25000],[5,30000]])
+start_time      = time.time()
+steps_selected  = np.array([[1,10000],[2,15000],[3,20000],[4,25000],[5,30000]])
 for t_i in range(ntimesteps):
-    D_delta_t           = (time_step * D) / dx**2
-    #? Legend to slice elements:
+    D_delta_t           = (time_step * D) / (dx**2)
+    #? Legend to identify sliced elements:
     #. x_i              = '1:npoints-1'
     #. x_i_plus_1       = '2:npoints'
     #. x_i_minus_1      = '0:npoints-2'
