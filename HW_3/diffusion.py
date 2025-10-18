@@ -12,13 +12,18 @@ import  warnings
 import 	time
 warnings.filterwarnings("ignore")
 
-DEBUG       = False
+DEBUG       = True
 GIF_FIG     = False
+print(f'Debug mode:                    {DEBUG}')
+print(f'GIF figure generation:         {GIF_FIG}. Set GIF_FIG to True to create GIF file.')
 def gaussian(x, A, mu, sigma, y0):
     gaussian_function = A * np.exp(-((x - mu) ** 2) / (2 * sigma ** 2)) + y0
     return gaussian_function
+def percent_difference(calculated, theoretical):
+    p_difference = abs((calculated - theoretical) / theoretical) * 100
+    return p_difference
 #? System parameters
-L           = 50        #. system size in cm
+L           = 50        #. system size
 ntimesteps  = 100000    #. number of time steps
 time_step   = 0.001     #. time step in seconds
 D           = 2         #. diffusion constant in cm^2/s
