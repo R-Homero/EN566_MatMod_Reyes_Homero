@@ -168,8 +168,8 @@ def RungeKutta_4(theta_0, omega_0,mass,g,l,gamma,alfa_D,Omega_D,time_step,total_
 			elif theta_i_plus_1 < -np.pi:
 				theta_i_plus_1 += 2*np.pi
 		#. Recalculate energies
-		pe_i_plus_1	= pe_i + mass*g*l*(theta_i_plus_1**2)/2
-		ke_i_plus_1	= ke_i + mass*(l*omega_i_plus_1)**2/2
+		pe_i_plus_1		= pe_i + mass*g*l*time_step*(theta_i**2)/2
+		ke_i_plus_1		= ke_i + mass*time_step*(l*omega_i)**2/2 
 		#. Store values
 		rk_omega_time.append(omega_i_plus_1)
 		rk_theta_time.append(theta_i_plus_1)
@@ -218,8 +218,8 @@ def Euler_Cromer(theta_0, omega_0,mass,g,l,gamma,alfa_D,Omega_D,time_step,total_
 			elif theta_i_plus_1 < -np.pi:
 				theta_i_plus_1 += 2*np.pi
 		#. Recalculate energies
-		pe_i_plus_1		= pe_i + mass*g*l*(theta_i_plus_1**2)/2
-		ke_i_plus_1		= ke_i + mass*(l*omega_i_plus_1)**2/2 
+		pe_i_plus_1		= pe_i + mass*g*l*time_step*(theta_i**2)/2
+		ke_i_plus_1		= ke_i + mass*time_step*(l*omega_i)**2/2 
 		#. Store values
 		theta_time.append(theta_i_plus_1)
 		omega_time.append(omega_i_plus_1)
