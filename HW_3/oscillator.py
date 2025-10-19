@@ -485,7 +485,8 @@ elif PART == '4':
 		theta_omega_plot(time 	= integration_time,
 						theta 	= RK4_theta_rec[:-1],
 						omega 	= RK4_omega_rec[:-1],
-						name 	= f'RK4_alfaD_{a_i:.1f}_Part{PART}')  
+						name 	= f'RK4_alfaD_{a_i:.1f}_Part{PART}')
+#* ==========================================================================================================
 elif PART == '5':
 	print(f'\nSwitching numerical solvers to linear effects')
 	print(f'alfa_D:                    [ 0.2, 0.5, 1.2 ] rads/s^2')
