@@ -219,6 +219,7 @@ if PART in ['1','2']:
 		if PART == '2':
 			iter_needed.append(iterations_convergence)
 		print('-'*40) if DEBUG else None
+	#* ==========================================================================================================
 	if GIF_FIG:
 		print(f'\nCreating equipotential.gif') if DEBUG else None
 		frame_time 		= 0.1  				#. seconds per frame
@@ -232,6 +233,7 @@ if PART in ['1','2']:
 		print(f'GIF created in:                {time.time() - start_time_gif:.2f} s') if DEBUG else None
 		print(f'Removing Equipotential_Lines_*.pdf and sorted_figures.txt') if DEBUG else None
 		subprocess.run('rm *Equipotential_Lines_*.pdf sorted_figures.txt', shell=True)
+	#* ==========================================================================================================
 	if PART == '1':
 		#? Figure to visualize coordinates when convergence is reached
 		number_of_lines 		= 3000
@@ -271,6 +273,7 @@ if PART in ['1','2']:
 		plt.cla()
 		plt.clf()
 		plt.close()
+	#* ==========================================================================================================
 	if PART == '2':
 		plt.figure(4).set_figwidth(4.5)
 		plt.plot(thresholds, iter_needed, marker='^', markersize=5,linestyle='dashed',linewidth=1.2)
@@ -295,6 +298,7 @@ if PART in ['1','2']:
 		plt.yticks(fontsize=10)
 		plt.tight_layout()
 		plt.savefig('Iterations_vs_Threshold_1.pdf')
+#* ==========================================================================================================
 elif PART == '3':
 	grid_separations 	= [0.06,0.1,0.2,0.3,0.6]
 	separations_string 	= ', '.join([f'{x:.2f}' for x in grid_separations])
