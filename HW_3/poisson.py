@@ -14,7 +14,7 @@ argparser.add_argument('--part', type=str, default='1')
 args 				= argparser.parse_args()
 PART 				= args.part
 DEBUG 				= True
-GIF_FIG 			= False
+GIF_FIG 			= True
 if DEBUG:
 	print(f'WARNING: This script requires ImageMagick to create the Equipotential.gif file.')
 	print(f'WARNING: Creating the GIF file increases execution time.')
@@ -221,7 +221,7 @@ if PART in ['1','2']:
 		print('-'*40) if DEBUG else None
 	if GIF_FIG:
 		print(f'\nCreating equipotential.gif') if DEBUG else None
-		frame_time 		= 0.5  				#. seconds per frame
+		frame_time 		= 0.1  				#. seconds per frame
 		frame_time_ms 	= frame_time * 100  #. seconds to milliseconds
 		start_time_gif	= time.time()
 		sorted_file 	= "printf '%s\n' Equipotential_Lines_*.pdf | sort -V > sorted_figures.txt"
