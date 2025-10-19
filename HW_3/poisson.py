@@ -14,7 +14,7 @@ argparser.add_argument('--part', type=str, default='1')
 args 				= argparser.parse_args()
 PART 				= args.part
 DEBUG 				= True
-GIF_FIG 			= True
+GIF_FIG 			= False
 if DEBUG:
 	print(f'WARNING: This script requires ImageMagick to create the Equipotential.gif file.')
 	print(f'WARNING: Creating the GIF file increases execution time.')
