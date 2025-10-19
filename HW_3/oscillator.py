@@ -293,6 +293,17 @@ if PART in ['2','3']:
 																		time_step 	= time_step,
 																		total_time 	= total_time,
 																		linear 		= False)
+		if od_i == Omega_D:
+			EC_data['theta'] 	= theta_time
+			EC_data['omega'] 	= omega_time
+			EC_data['PE'] 		= PE
+			EC_data['KE'] 		= KE
+			EC_data['TE'] 		= TE
+			RK_data['theta'] 	= rk_theta_time
+			RK_data['omega'] 	= rk_omega_time
+			RK_data['PE'] 		= rk_PE
+			RK_data['KE'] 		= rk_KE
+			RK_data['TE'] 		= rk_TE
 		if PART == '2':
 			print(f'    - Omega_D = {od_i:.3f} rad/s') if DEBUG else None
 			#. Euler_Cromer ......................................................................................
@@ -386,16 +397,6 @@ if PART in ['2','3']:
 						indexes 		= [min_range_left_index,min_range_right_index,index_amplitude],
 						name 			= f'Resonance_RK4',
 						closeup 		= False)
-				EC_data['theta'] 	= theta_time
-				EC_data['omega'] 	= omega_time
-				EC_data['PE'] 		= PE
-				EC_data['KE'] 		= KE
-				EC_data['TE'] 		= TE
-				RK_data['theta'] 	= rk_theta_time
-				RK_data['omega'] 	= rk_omega_time
-				RK_data['PE'] 		= rk_PE
-				RK_data['KE'] 		= rk_KE
-				RK_data['TE'] 		= rk_TE
 	if PART == '2':
 		#* Plot angle and angular velocity for Omega_D = sqrt(g/l)
 		theta_omega_plot(time 	= integration_time,
