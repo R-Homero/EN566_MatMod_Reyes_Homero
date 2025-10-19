@@ -23,7 +23,7 @@ def energy_plot(time,kinetic,potential,total,name):
 	plt.ylim(0, max(total)*1.1)
 	plt.xlabel('Time [s]', fontsize=14)
 	plt.ylabel('Energy [J]', fontsize=14)
-	plt.title('Energies in simple pendulum')
+	plt.title('Energies vs time in pendulum')
 	plt.tick_params(axis='both', direction='inout', length=6,top=True, right=True,labelsize=12)
 	plt.legend(frameon=True, edgecolor='black', loc='upper left')
 	plt.tight_layout()
@@ -129,7 +129,6 @@ def RungeKutta_4(theta_0, omega_0,mass,g,l,gamma,alfa_D,Omega_D,time_step,total_
 	integration_time 				= np.arange(0, total_time+time_step, time_step)
 	rk_theta_time, rk_omega_time 	= [], []
 	rk_PE, rk_KE, rk_TE 			= [], [], []
-	# linear 							= True
 	for t_i in integration_time:
 		if t_i == 0:
 			theta_i 	= theta_0
