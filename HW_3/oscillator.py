@@ -13,6 +13,8 @@ argparser.add_argument('--part', type=str, default='2')
 args 				= argparser.parse_args()
 DEBUG 		= True
 PART 		= args.part
+if PART == '1':
+	PART = '2'
 print(f'\nRunning Part {PART}\n') if DEBUG else None
 def energy_plot(time,kinetic,potential,total,name):
 	plt.figure(1).set_figwidth(5)
