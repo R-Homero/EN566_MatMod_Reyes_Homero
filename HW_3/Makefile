@@ -1,9 +1,9 @@
-.PHONY: oscillator poisson rnumbers rwalk diffusion clean-all all
+.PHONY: oscillator poisson rnumbers rwalk diffusion gases clean-all all
 
 #.------------------------------------ 
 PART = 1
 #.------------------------------------ 
-all: oscillator poisson rnumbers rwalk diffusion
+all: oscillator poisson rnumbers rwalk diffusion gases
 #.------------------------------------ 
 oscillator: oscillator.py
 	@echo "Harmonic Oscillator Simulation"
@@ -29,6 +29,10 @@ rwalk: rwalk.py
 diffusion: diffusion.py
 	@echo "Diffusion Simulation"
 	@python diffusion.py
+#.------------------------------------
+gases: gases.py
+	@echo "Mixing of two gases Simulation
+	@python gases.py
 #.------------------------------------
 clean-all:
 	@rm -f __pycache__ *.pdf *.png *.jpg *.jpeg
