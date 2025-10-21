@@ -183,7 +183,7 @@ def density_plot(na, nb, timesteps, divisor_t, x_dimension,title='Linear populat
 x_dimension = 60
 y_dimension = 40
 timesteps 	= int(1e6)
-seed 		= 12 #time.time()
+seed 		= time.time()
 grid 		= np.zeros((x_dimension, y_dimension,3))
 divisor_t 	= 200000
 random.seed(seed)
@@ -223,8 +223,7 @@ elif PART == '3':
 				timesteps 	= timesteps, 
 				divisor_t 	= divisor_t, 
 				x_dimension = x_dimension,
-				title 		= 'Average Linear population densities over 100 iterations')
-
+				title 		= 'Average Linear population densities over 10 iterations')
 #? Create GIF option
 if GIF_FIG:
 	frame_time 		= 0.3  				#. seconds per frame
