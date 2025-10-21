@@ -91,7 +91,8 @@ def gas_diffusion(grid,timesteps,figures,divisor,DEBUG,GIF_FIG,PART):
 		densities_B_total = np.zeros((iters,timesteps//divisor,x_dimension))
 	
 	for iter_i in range(iters):
-		print(f'Iteration: {iter_i}') if DEBUG else None
+		iter_print = iter_i + 1 if PART == '3' else iter_i
+		print(f'Iteration: {iter_print}') if DEBUG else None
 		grid_iter = grid.copy()
 		for t_i in range(timesteps):
 			occupied_sites = grid_iter[np.where(grid_iter[:,:,0] != 0)]
@@ -101,7 +102,6 @@ def gas_diffusion(grid,timesteps,figures,divisor,DEBUG,GIF_FIG,PART):
 			neighbors_p, empty_sites, ocup_sites = neighbors(particle, grid_iter)
 			if empty_sites:
 				r_direction = random.randint(1, 4)
-				# r_direction = random.randint(1, 3)
 				jump_dir = ocup_sites[r_direction - 1]
 				if jump_dir != 0:
 					continue
@@ -118,11 +118,6 @@ def gas_diffusion(grid,timesteps,figures,divisor,DEBUG,GIF_FIG,PART):
 					elif r_direction == 4:
 						#? Move left
 						particle_new[1] -= 1
-						# #? Move right/left
-						# if particle_new[0] == 1:
-						# 	particle_new[1] += 1
-						# elif particle_new[0] == 2:
-						# 	particle_new[1] -= 1
 					#* Update grid
 					if grid_iter[int(particle_new[1]), int(particle_new[2]), 0] == 0:
 						grid_iter[int(particle[1]), int(particle[2])] = [0,particle[1], particle[2]]
