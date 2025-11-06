@@ -64,3 +64,23 @@ def get_hamiltonian(grid, J):
 				H += h_i
 	H /= 4
 	return H
+
+def calculate_montecarlo_step(grid, J, T):
+	lattice_size = grid.shape[0]
+	for _ in range(lattice_size * lattice_size):
+		x 	= random.randint(0, lattice_size - 1)
+		y 	= random.randint(0, lattice_size - 1)
+		S_i = grid[x][y]
+		neighbors_site = get_nearest_neighbors(x, y, lattice_size)
+		dE 	= 0
+		for n_i in neighbors_site:
+			nx, ny = n_i
+			S_j = grid[nx][ny]
+			dE += 2 * J * S_i * S_j
+		if dE < 0:
+			grid[x][y] *= -1
+		else:
+			prob = np.exp(-dE / T)
+			if random.random() < prob:
+				grid[x][y] *= -1
+	return grid
