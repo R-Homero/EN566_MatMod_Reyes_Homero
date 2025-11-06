@@ -40,3 +40,12 @@ def create_grid(lattice_size):
 		for y_i in range(lattice_size):
 			grid[x_i][y_i] = random.choice([-1, 1])
 	return grid
+
+def get_nearest_neighbors(x, y, lattice_size):
+	#. Periodic boundary conditions
+	xp1 		= 0 if x+1 == lattice_size else x+1
+	xm1 		= lattice_size - 1 if x-1 < 0 else x-1
+	yp1 		= 0 if y+1 == lattice_size else y+1
+	ym1 		= lattice_size - 1 if y-1 < 0 else y-1
+	neighbors 	= [(xp1, y), (xm1, y), (x, yp1), (x, ym1)]
+	return neighbors
