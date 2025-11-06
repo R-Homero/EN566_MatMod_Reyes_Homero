@@ -94,3 +94,54 @@ def get_energy_per_spin(grid, J):
 def get_magnetization(grid):
 	magnetization = np.sum(grid)
 	return magnetization
+
+def ising_model_solver(lattice_size, J, temp_range, eq_steps, mc_steps,figures=False):
+	grid_initial 		= create_grid(lattice_size)
+	initial_H 			= get_hamiltonian(grid_initial, J)
+	magnetization_data 	= []
+	energy_data 		= []
+	if figures:
+		#. Plot initial configuration 
+		plt.imshow(grid_initial, cmap='coolwarm', interpolation='nearest')
+		plt.title(f'T={temp_range[-1]}, Step=0')
+		plt.xlabel(' ')
+		plt.ylabel(' ')
+		plt.xticks([])
+		plt.yticks([])
+		plt.savefig('Spin_config_0.pdf')
+	if DEBUG:
+		print(f"Starting Ising Model solver\n") 
+	for indx,t_i in enumerate(temp_range):
+		print(f'Temperature: {t_i:.3f} ({indx} of {temp_steps})') if DEBUG else None
+		magnet_system 	= 0
+		energy_spin 	= 0
+		for step in range(eq_steps):
+			grid 		= calculate_montecarlo_step(grid_initial, J, t_i)
+		print(f'Equilibration done') if DEBUG else None
+		for step in range(mc_steps):
+			grid 		= calculate_montecarlo_step(grid, J, t_i)
+			m_i 		= get_magnetization(grid)
+			e_i 		= get_energy_per_spin(grid, J)
+			magnet_system 	+= m_i
+			energy_spin 	+= e_i
+			if figures:
+				if step % (mc_steps // 100) == 0:
+					plt.imshow(grid, cmap='coolwarm', interpolation='nearest')
+					plt.title(f'T={t_i:.2f}, Step={step}')
+					plt.xlabel(' ')
+					plt.ylabel(' ')
+					plt.xticks([])
+					plt.yticks([])
+					plt.savefig(f'Spin_config_{step+1}.pdf')
+					plt.cla()
+					plt.clf()
+					plt.close()
+					exit()
+		magnet_average 	= magnet_system / (mc_steps * lattice_size * lattice_size)
+		energy_average 	= energy_spin / mc_steps
+		magnetization_data.append(magnet_average)
+		energy_data.append(energy_average)
+		if DEBUG:
+			print(f'Monte Carlo steps done')
+			print('-'*30)
+	return magnetization_data, energy_data, grid
