@@ -49,3 +49,18 @@ def get_nearest_neighbors(x, y, lattice_size):
 	ym1 		= lattice_size - 1 if y-1 < 0 else y-1
 	neighbors 	= [(xp1, y), (xm1, y), (x, yp1), (x, ym1)]
 	return neighbors
+
+def get_hamiltonian(grid, J):
+	lattice_size 	= grid.shape[0]
+	H 				= 0
+	for x in range(lattice_size):
+		for y in range(lattice_size):
+			S_i 	= grid[x][y]
+			neighbors_site = get_nearest_neighbors(x, y, lattice_size)
+			for n_i in neighbors_site:
+				nx, ny = n_i
+				S_j = grid[nx][ny]
+				h_i = -J * S_i * S_j
+				H += h_i
+	H /= 4
+	return H
