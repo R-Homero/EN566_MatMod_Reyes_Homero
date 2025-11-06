@@ -145,3 +145,52 @@ def ising_model_solver(lattice_size, J, temp_range, eq_steps, mc_steps,figures=F
 			print(f'Monte Carlo steps done')
 			print('-'*30)
 	return magnetization_data, energy_data, grid
+
+start_time 			= time.time()
+for l_i in lattice_size:
+	magnetization, energy, grid_final = ising_model_solver(lattice_size = l_i,
+															J 			= J,
+															temp_range 	= temp_range,
+															eq_steps 	= eq_steps,
+															mc_steps 	= mc_steps,
+															figures		= False)
+total_time = time.time() - start_time
+total_time_sec = total_time
+total_time_min = int((total_time_sec % 3600) // 60)
+total_time_sec = total_time_sec // 60
+print(f'\nTotal wall time: {total_time_min:02}:{total_time_sec:05.2f} (min:sec)') if DEBUG else None
+if PART ==1:
+	#. Plot Magnetization vs Temperature
+	plt.figure(1)
+	plt.plot(temp_range, magnetization, marker='^', fillstyle='none', linewidth=0)
+	plt.plot(temp_range, magnetization, linestyle='dashed',linewidth=1, color='k')
+	plt.axvline(x=Tc, color='r', linestyle='dotted', label=f'$T_c$={Tc:.2f}')
+	plt.legend()
+	plt.xlim([temp_range[0], temp_range[-1]])
+	plt.ylim(-0.05, 1.05)
+	plt.tick_params(axis='both', direction='inout', length=6, right=True)
+	plt.title('Magnetization vs Temperature')
+	plt.xlabel('Temperature')
+	plt.ylabel('Magnetization')
+	plt.savefig('Magnetization_vs_Temperature.pdf')
+	plt.cla()
+	plt.clf()
+	plt.close()
+	if GIF_FIG:
+		print(f'\nIsing_model.gif')
+		frame_time 		= 0.3  				#. seconds per frame
+		frame_time_ms 	= frame_time * 100  #. seconds to milliseconds
+		plot_suffix     = 'Spin_config_'
+		gif_name 		= 'Ising_model'
+		start_time_gif	= time.time()
+		sorted_file 	= f"printf '%s\n' {plot_suffix}*.pdf | sort -V > sorted_figures.txt"
+		string_gif 		= f'magick -density 200 -delay {frame_time_ms} -loop 0 @sorted_figures.txt -colors 256 {gif_name}.gif'
+		print(f'Time per frame in GIF:         {frame_time} s')
+		subprocess.run(sorted_file, shell=True)
+		subprocess.run(string_gif, shell=True)
+		print(f'GIF created in:                {time.time() - start_time_gif:.2f} s')
+		print(f'Removing {plot_suffix}*.pdf and sorted_figures.txt')
+		subprocess.run(f'rm *{plot_suffix}*.pdf sorted_figures.txt', shell=True)
+
+if PART ==2:
+	pass
