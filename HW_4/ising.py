@@ -90,3 +90,7 @@ def get_energy_per_spin(grid, J):
 	lattice_size 	= grid.shape[0]
 	energy_per_spin = H / (lattice_size * lattice_size)
 	return energy_per_spin
+
+def get_magnetization(grid):
+	magnetization = np.sum(grid)
+	return magnetization
