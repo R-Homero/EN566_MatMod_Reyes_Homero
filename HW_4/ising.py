@@ -6,20 +6,37 @@ import numpy as np
 import matplotlib.pyplot as plt
 import random
 import time
+import subprocess
 
-
-DEBUG = True
-PART = 1
+DEBUG 	= True
+GIF_FIG = False
+PART 	= 1
 
 #* Parameters
-J = 1.5		 #. Interaction strength
+J	 		= 1.5 	#. Interaction strength
+seed 		= 42	#. Random seed
+eq_steps 	= 1000  #. Equilibration steps
+mc_steps 	= 1000  #. Monte Carlo steps
+temp_steps 	= 30	#. Temperature steps
+temp_range 	= np.linspace(1,7,temp_steps)
+temp_range 	= np.linspace(1,7,10)
+Tc 			= J / np.log(1 + np.sqrt(2))  #. Critical temperature
+random.seed(seed)
 if PART == 1:
 	lattice_size = [50]
 elif PART == 2:
 	lattice_size = [5,10,20,30,40,50]
+if DEBUG:
+	print(f'\nRunning Part {PART}\n')
+	print(f'Temp range:          [{temp_range[0]}, {temp_range[-1]}] with {temp_steps} steps')
+	print(f'Equilibration steps: {eq_steps}')
+	print(f'Monte Carlo steps:   {mc_steps}')
 
-grid = np.zeros((lattice_size,lattice_size), dtype=int)
-for x_i in range(lattice_size):
-	for y_i in range(lattice_size):
-		grid[x_i][y_i] = random.choice([-1, 1])
-print(grid)
+def create_grid(lattice_size):
+	#. Spin up 	+1
+	#. Spin down -1 
+	grid = np.zeros((lattice_size,lattice_size), dtype=int)
+	for x_i in range(lattice_size):
+		for y_i in range(lattice_size):
+			grid[x_i][y_i] = random.choice([-1, 1])
+	return grid
