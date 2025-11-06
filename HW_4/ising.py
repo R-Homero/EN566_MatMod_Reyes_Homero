@@ -84,3 +84,9 @@ def calculate_montecarlo_step(grid, J, T):
 			if random.random() < prob:
 				grid[x][y] *= -1
 	return grid
+
+def get_energy_per_spin(grid, J):
+	H 				= get_hamiltonian(grid, J)
+	lattice_size 	= grid.shape[0]
+	energy_per_spin = H / (lattice_size * lattice_size)
+	return energy_per_spin
