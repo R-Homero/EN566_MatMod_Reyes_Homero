@@ -207,4 +207,23 @@ if PART ==1:
 		subprocess.run(f'rm *{plot_suffix}*.pdf sorted_figures.txt', shell=True)
 
 if PART ==2:
-	pass
+	np.save('Energy_data.npy', np.array(energy))
+	np.save('Specific_heat_data.npy', np.array(C_heat))
+	c_max = max(C_heat)
+	N = lattice_size[0]**2
+	print(f'C_max:   {c_max:.4f}')
+	print(f'N:       {N}')
+	print(f'C_max/N: {c_max/N:.4f}')
+	print(f'log(n): {np.log(N):.4f}')
+	print(f'Difference: {(c_max/N)/np.log(N):.4f}')
+	plt.figure(2).set_figwidth(4.5)
+	plt.plot(temp_range, C_heat, marker='s', fillstyle='none', linewidth=0)
+	plt.xlim([temp_range[0], temp_range[-1]])
+	plt.tick_params(axis='both', direction='inout', length=6, right=True)
+	plt.title('$C$ vs Temperature')
+	plt.xlabel('Temperature')
+	plt.ylabel('Specific heat capacity')
+	plt.savefig('Specific_heat_vs_Temperature.pdf')
+	plt.cla()
+	plt.clf()
+	plt.close()
