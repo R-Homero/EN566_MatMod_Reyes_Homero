@@ -25,6 +25,7 @@ if PART == 1:
 	lattice_size = [50]
 elif PART == 2:
 	lattice_size = [5,10,20,30,40,50]
+	markers = ['o','s','^','D','v','P']
 
 def create_grid(lattice_size):
 	#. Spin up 	+1
@@ -103,8 +104,6 @@ def ising_model_solver(lattice_size, J, temp_range, eq_steps, mc_steps,figures=F
 		plt.xticks([])
 		plt.yticks([])
 		plt.savefig('Spin_config_0.pdf')
-	if DEBUG:
-		print(f"Starting Ising Model solver\n") 
 	for indx,t_i in enumerate(temp_range):
 		print(f'Temperature: {t_i:.3f} ({indx+1} of {temp_steps})') if DEBUG else None
 		magnet_system 	= 0
@@ -138,9 +137,8 @@ def ising_model_solver(lattice_size, J, temp_range, eq_steps, mc_steps,figures=F
 		#. Specific heat capacity per spin
 		energy_average 		= energy_spin / mc_steps 	#. <E>
 		energy_mean_squared = energy_heat_c / mc_steps 	#. <E^2>
-		# specific_heat 		= ( energy_mean_squared - (energy_average**2)/(lattice_size * lattice_size) ) / (t_i**2)
 		energy_difference 	= (energy_mean_squared - energy_average**2)/N_grid #.divided by N_grid to get energy per spin
-		specific_heat_check = energy_difference / (t_i**2)
+		specific_heat 		= energy_difference / (t_i**2)
 		#. Save data 
 		magnetization_data.append(magnet_average)
 		energy_data.append(energy_average)
@@ -152,27 +150,39 @@ def ising_model_solver(lattice_size, J, temp_range, eq_steps, mc_steps,figures=F
 
 if DEBUG:
 	print(f'\nRunning Part {PART}\n')
-	print(f'Temp range:          [{temp_range[0]}, {temp_range[-1]}] with {temp_steps} steps')
 	print(f'Equilibration steps: {eq_steps}')
-	print(f'Monte Carlo steps:   {mc_steps}\n')
+	print(f'Monte Carlo steps:   {mc_steps}')
 start_time 			= time.time()
+data = []
 for l_i in lattice_size:
+	if l_i < 30:
+		temp_range = np.linspace(1,7,temp_steps*2)
+	else:
+		temp_range = np.linspace(1,7,temp_steps)
+	if DEBUG:
+		print(f"\nStarting Ising Model solver") 
+		print(f'Temp range:          [{temp_range[0]}, {temp_range[-1]}] with {temp_steps} steps')
+		print(f'Lattice size:        {l_i} x {l_i}')
 	magnetization, energy, C_heat, grid_final = ising_model_solver(lattice_size = l_i,
 															J 			= J,
 															temp_range 	= temp_range,
 															eq_steps 	= eq_steps,
 															mc_steps 	= mc_steps,
 															figures		= False)
+	data.append([magnetization, energy, C_heat])
+	print('Calculation completed.')
+	print('-'*40)
 total_time = time.time() - start_time
 total_time_sec = total_time
 total_time_min = int((total_time_sec % 3600) // 60)
 total_time_sec = total_time_sec // 60
-print(f'\nTotal wall time: {total_time_min:02}:{total_time_sec:05.2f} (min:sec)') if DEBUG else None
+print(f'\nTotal wall time of Ising solver: {total_time_min:02}:{total_time_sec:05.2f} (min:sec)') if DEBUG else None
 if PART ==1:
+	magnetization = data[0][0]
 	np.save('Magnetization_data.npy', np.array(magnetization))
 	slopes = np.diff(magnetization) / np.diff(temp_range)
 	Tc_index = np.argmax(np.abs(slopes))
-	print(f'Critical Temperature (theoretical): {Tc:.2f}')
+	print(f'Critical Temperature (analytical):  {Tc:.2f}')
 	print(f'Critical Temperature (estimated):   {temp_range[Tc_index]:.2f}')
 	#. Plot Magnetization vs Temperature
 	plt.figure(1).set_figwidth(4.5)
@@ -208,22 +218,66 @@ if PART ==1:
 		subprocess.run(f'rm *{plot_suffix}*.pdf sorted_figures.txt', shell=True)
 
 if PART ==2:
-	np.save('Energy_data.npy', np.array(energy))
-	np.save('Specific_heat_data.npy', np.array(C_heat))
-	c_max = max(C_heat)
-	N = lattice_size[0]**2
-	print(f'C_max:   {c_max:.4f}')
-	print(f'N:       {N}')
-	print(f'C_max/N: {c_max/N:.4f}')
-	print(f'log(n): {np.log(N):.4f}')
-	print(f'Difference: {(c_max/N)/np.log(N):.4f}')
-	plt.figure(2).set_figwidth(4.5)
-	plt.plot(temp_range, C_heat, marker='s', linewidth=0.9, linestyle='dashed', mec='black', markersize=7, color='C1',zorder=3)	
-	plt.xlim([temp_range[0]-0.1, temp_range[-1]+0.1])
+	print('\nSpecific heat calculation\n')
+	energies 	= [e_i[1] for e_i in data]
+	c_heats 	= [c_i[2] for c_i in data]
+	for l_x in range(len(energies)):
+		np.save(f'Energy_data_{lattice_size[l_x]}.npy', np.array(energies[l_x]))
+		np.save(f'Specific_heat_data_{lattice_size[l_x]}.npy', np.array(c_heats[l_x]))
+	#. Plot Specific Heat vs Temperature 
+	plt.figure(2)
+	plt.subplots(1,2)
+	c_n = []
+	for indx,ch_i in enumerate(c_heats):
+		if indx < 3:
+			temp_range = np.linspace(1,7,temp_steps*2)
+		else:
+			temp_range = np.linspace(1,7,temp_steps)
+		plt.figure(2)
+		plt.subplot(1,2,1)
+		plt.plot(temp_range, ch_i, 
+				marker=markers[indx],
+				linewidth=0.9,
+				linestyle='dashed',
+				mec='black',
+				markersize=6,
+				zorder=3,
+				label=f'{lattice_size[indx]}')	
+		#......................................... 
+		c_max 	= max(ch_i)
+		N 		= lattice_size[indx]**2
+		c_n.append(c_max/N)
+		print(f'Lattice size: {lattice_size[indx]}')
+		print(f'N:          {N}')
+		print(f'C_max:      {c_max:.4f}')
+		print(f'C_max/N:    {c_max/N:.4f}')
+		print(f'log(n):     {np.log(N):.4f}')
+		print(f'Difference: {(c_max/N)/np.log(N):.4f}')
+		print('-'*30)
+	#......................................... 
+	plt.figure(2)
+	plt.subplot(1,2,2)
+	plt.plot(lattice_size, c_n,
+			marker='s',
+			linewidth=0.9,
+			linestyle='dashed',
+			mec='black',
+			markersize=6)
+	#......................................... 
+	plt.figure(2)
+	plt.subplot(1,2,1)
+	plt.xticks(ticks=range(1,8,2), )
+	plt.xlim([0, 7+0.1])
 	plt.tick_params(axis='both', direction='inout', length=6, right=True)
-	plt.title('$C$ vs Temperature', fontsize=14)
 	plt.xlabel('Temperature', fontsize=14)
 	plt.ylabel('Specific heat capacity', fontsize=14)
+	plt.legend(title='Lattice size (n)', frameon=False, fontsize=10)
+	plt.subplot(1,2,2)
+	plt.xlim([min(lattice_size)-2, max(lattice_size)+2])
+	plt.tick_params(axis='both', direction='inout', length=6, right=True)
+	plt.xlabel('Lattice dimension n', fontsize=14)
+	plt.ylabel('$C_{max}$/N', fontsize=14)
+	plt.figure(2)
 	plt.tight_layout()
 	plt.savefig('Specific_heat_vs_Temperature.pdf')
 	plt.cla()
