@@ -7,6 +7,7 @@ import matplotlib.pyplot as plt
 import random
 import time
 import subprocess
+import argparse
 
 #* Parameters
 argparser 			= argparse.ArgumentParser(description='Oscillatory Motion')
