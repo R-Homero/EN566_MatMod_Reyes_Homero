@@ -8,11 +8,14 @@ import random
 import time
 import subprocess
 
+#* Parameters
+argparser 			= argparse.ArgumentParser(description='Oscillatory Motion')
+argparser.add_argument('--part', type=str, default='1')
+args 				= argparser.parse_args()
 DEBUG 	= True
 GIF_FIG = False
-PART 	= 1
+PART 	= args.part
 
-#* Parameters
 J	 		= 1.5 	#. Interaction strength
 seed 		= 42	#. Random seed
 eq_steps 	= 1000  #. Equilibration steps
@@ -216,7 +219,6 @@ if PART ==1:
 		print(f'GIF created in:                {time.time() - start_time_gif:.2f} s')
 		print(f'Removing {plot_suffix}*.pdf and sorted_figures.txt')
 		subprocess.run(f'rm *{plot_suffix}*.pdf sorted_figures.txt', shell=True)
-
 if PART ==2:
 	print('\nSpecific heat calculation\n')
 	energies 	= [e_i[1] for e_i in data]
