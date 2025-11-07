@@ -110,8 +110,9 @@ def ising_model_solver(lattice_size, J, temp_range, eq_steps, mc_steps,figures=F
 		magnet_system 	= 0
 		energy_spin 	= 0
 		energy_heat_c 	= 0
+		grid 			= grid_initial.copy()
 		for step in range(eq_steps):
-			grid 		= calculate_montecarlo_step(grid_initial, J, t_i)
+			grid 		= calculate_montecarlo_step(grid, J, t_i)
 		print(f'Equilibration done') if DEBUG else None
 		for step in range(mc_steps):
 			grid 		= calculate_montecarlo_step(grid, J, t_i)
