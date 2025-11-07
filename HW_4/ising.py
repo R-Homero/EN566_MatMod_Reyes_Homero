@@ -116,7 +116,7 @@ def ising_model_solver(lattice_size, J, temp_range, eq_steps, mc_steps,figures=F
 		for step in range(mc_steps):
 			grid 		= calculate_montecarlo_step(grid, J, t_i)
 			m_i 		= get_magnetization(grid)
-			e_i 		= get_energy_per_spin(grid, J)
+			e_i 		= get_energy(grid, J)
 			c_i 		= e_i**2
 			magnet_system 	+= m_i
 			energy_spin 	+= e_i
