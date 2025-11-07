@@ -92,6 +92,8 @@ def ising_model_solver(lattice_size, J, temp_range, eq_steps, mc_steps,figures=F
 	initial_H 			= get_hamiltonian(grid_initial, J)
 	magnetization_data 	= []
 	energy_data 		= []
+	specific_heat_data 	= []
+	N_grid 				= lattice_size * lattice_size
 	if figures:
 		#. Plot initial configuration 
 		plt.imshow(grid_initial, cmap='coolwarm', interpolation='nearest')
@@ -104,9 +106,10 @@ def ising_model_solver(lattice_size, J, temp_range, eq_steps, mc_steps,figures=F
 	if DEBUG:
 		print(f"Starting Ising Model solver\n") 
 	for indx,t_i in enumerate(temp_range):
-		print(f'Temperature: {t_i:.3f} ({indx} of {temp_steps})') if DEBUG else None
+		print(f'Temperature: {t_i:.3f} ({indx+1} of {temp_steps})') if DEBUG else None
 		magnet_system 	= 0
 		energy_spin 	= 0
+		energy_heat_c 	= 0
 		for step in range(eq_steps):
 			grid 		= calculate_montecarlo_step(grid_initial, J, t_i)
 		print(f'Equilibration done') if DEBUG else None
@@ -114,8 +117,10 @@ def ising_model_solver(lattice_size, J, temp_range, eq_steps, mc_steps,figures=F
 			grid 		= calculate_montecarlo_step(grid, J, t_i)
 			m_i 		= get_magnetization(grid)
 			e_i 		= get_energy_per_spin(grid, J)
+			c_i 		= e_i**2
 			magnet_system 	+= m_i
 			energy_spin 	+= e_i
+			energy_heat_c 	+= c_i
 			if figures:
 				if step % (mc_steps // 100) == 0:
 					plt.imshow(grid, cmap='coolwarm', interpolation='nearest')
@@ -128,19 +133,30 @@ def ising_model_solver(lattice_size, J, temp_range, eq_steps, mc_steps,figures=F
 					plt.cla()
 					plt.clf()
 					plt.close()
-					exit()
 		magnet_average 	= magnet_system / (mc_steps * lattice_size * lattice_size)
-		energy_average 	= energy_spin / mc_steps
+		#. Specific heat capacity per spin
+		energy_average 		= energy_spin / mc_steps 	#. <E>
+		energy_mean_squared = energy_heat_c / mc_steps 	#. <E^2>
+		# specific_heat 		= ( energy_mean_squared - (energy_average**2)/(lattice_size * lattice_size) ) / (t_i**2)
+		energy_difference 	= (energy_mean_squared - energy_average**2)/N_grid #.divided by N_grid to get energy per spin
+		specific_heat_check = energy_difference / (t_i**2)
+		#. Save data 
 		magnetization_data.append(magnet_average)
 		energy_data.append(energy_average)
+		specific_heat_data.append(specific_heat)
 		if DEBUG:
 			print(f'Monte Carlo steps done')
 			print('-'*30)
-	return magnetization_data, energy_data, grid
+	return magnetization_data, energy_data, specific_heat_data, grid
 
+if DEBUG:
+	print(f'\nRunning Part {PART}\n')
+	print(f'Temp range:          [{temp_range[0]}, {temp_range[-1]}] with {temp_steps} steps')
+	print(f'Equilibration steps: {eq_steps}')
+	print(f'Monte Carlo steps:   {mc_steps}\n')
 start_time 			= time.time()
 for l_i in lattice_size:
-	magnetization, energy, grid_final = ising_model_solver(lattice_size = l_i,
+	magnetization, energy, C_heat, grid_final = ising_model_solver(lattice_size = l_i,
 															J 			= J,
 															temp_range 	= temp_range,
 															eq_steps 	= eq_steps,
