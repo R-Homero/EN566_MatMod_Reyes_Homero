@@ -24,9 +24,9 @@ mc_steps 	= 1000  #. Monte Carlo steps
 temp_steps 	= 15	#. Temperature steps
 Tc 			= 2*J / np.log(1 + np.sqrt(2))  #. Critical temperature
 random.seed(seed)
-if PART == 1:
+if PART == '1':
 	lattice_size = [50]
-elif PART == 2:
+elif PART == '2':
 	lattice_size = [5,10,20,30,40,50]
 	markers = ['o','s','^','D','v','P']
 
@@ -180,7 +180,7 @@ total_time_sec = total_time
 total_time_min = int((total_time_sec % 3600) // 60)
 total_time_sec = total_time_sec // 60
 print(f'\nTotal wall time of Ising solver: {total_time_min:02}:{total_time_sec:05.2f} (min:sec)') if DEBUG else None
-if PART ==1:
+if PART == '1':
 	magnetization = data[0][0]
 	np.save('Magnetization_data.npy', np.array(magnetization))
 	slopes = np.diff(magnetization) / np.diff(temp_range)
@@ -219,7 +219,7 @@ if PART ==1:
 		print(f'GIF created in:                {time.time() - start_time_gif:.2f} s')
 		print(f'Removing {plot_suffix}*.pdf and sorted_figures.txt')
 		subprocess.run(f'rm *{plot_suffix}*.pdf sorted_figures.txt', shell=True)
-if PART ==2:
+if PART == '2':
 	print('\nSpecific heat calculation\n')
 	energies 	= [e_i[1] for e_i in data]
 	c_heats 	= [c_i[2] for c_i in data]
