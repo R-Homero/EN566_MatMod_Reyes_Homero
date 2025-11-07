@@ -79,11 +79,9 @@ def calculate_montecarlo_step(grid, J, T):
 				grid[x][y] *= -1
 	return grid
 
-def get_energy_per_spin(grid, J):
+def get_energy(grid, J):
 	H 				= get_hamiltonian(grid, J)
-	lattice_size 	= grid.shape[0]
-	energy_per_spin = H / (lattice_size * lattice_size)
-	return energy_per_spin
+	return H
 
 def get_magnetization(grid):
 	magnetization = np.sum(grid)
