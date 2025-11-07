@@ -21,7 +21,6 @@ seed 		= 42	#. Random seed
 eq_steps 	= 1000  #. Equilibration steps
 mc_steps 	= 1000  #. Monte Carlo steps
 temp_steps 	= 15	#. Temperature steps
-temp_range 	= np.linspace(1,7,temp_steps)
 Tc 			= 2*J / np.log(1 + np.sqrt(2))  #. Critical temperature
 random.seed(seed)
 if PART == 1:
